@@ -91,7 +91,7 @@ final class PanierController extends AbstractController
     {
         $jeton = $request->headers->get('X-CSRF-Token') ?? $request->request->getString('_token');
         if (!$this->isCsrfTokenValid('panier', $jeton)) {
-            throw $this->createAccessDeniedException('Jeton de sécurité invalide, rechargez la page.');
+            throw $this->createAccessDeniedException('Security token invalide, rechargez la page.');
         }
     }
 
