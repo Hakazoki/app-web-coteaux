@@ -4,6 +4,7 @@ nav:
     signup: S'inscrire
     login: Se connecter
     logout: Se déconnecter
+    cart: Panier
     language: Choisir une langue
 
 footer:
