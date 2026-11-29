@@ -86,12 +86,12 @@ class Products
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): Status
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(Status $status): static
     {
         $this->status = $status;
 
@@ -134,12 +134,12 @@ class Products
         return $this;
     }
 
-    public function getPricingType(): ?string
+    public function getPricingType(): PricingType
     {
         return $this->pricing_type;
     }
 
-    public function setPricingType(string $pricing_type): static
+    public function setPricingType(PricingType $pricing_type): static
     {
         $this->pricing_type = $pricing_type;
 

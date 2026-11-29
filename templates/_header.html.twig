@@ -26,6 +26,10 @@
         {% endfor %}
       </div>
     </div>
+    <a class="item" href="{{ path('app_panier') }}">
+      <i class="shopping basket icon"></i> {{ 'nav.cart'|trans }}
+      <div class="ui teal circular mini label" id="compteur-panier" {% if panier.nombreArticles == 0 %}hidden{% endif %}>{{ panier.nombreArticles }}</div>
+    </a>
     {% if app.user %}
       <div class="item">
         <i class="user icon"></i> {{ app.user.firstName|default(app.user.userIdentifier) }}

@@ -4,18 +4,18 @@
     <div class="two fields">
         {{ form_row(registrationForm.first_name, {
             label: 'Prénom',
-            attr: {placeholder: 'Matthyeu', autocomplete: 'given-name'}
+            attr: {placeholder: 'ex. Matthyeu', autocomplete: 'given-name'}
         }) }}
         {{ form_row(registrationForm.last_name, {
             label: 'Nom',
-            attr: {placeholder: 'Koch', autocomplete: 'family-name'}
+            attr: {placeholder: 'ex. Koch', autocomplete: 'family-name'}
         }) }}
     </div>
 
     <div class="field required {{ registrationForm.email.vars.valid ? '' : 'error' }}">
         {{ form_label(registrationForm.email, 'Adresse e-mail') }}
         <div class="ui left icon input">
-            {{ form_widget(registrationForm.email, {attr: {placeholder: 'gromli@exemple.fr', autocomplete: 'email'}}) }}
+            {{ form_widget(registrationForm.email, {attr: {placeholder: 'ex. gromli@exemple.fr', autocomplete: 'email'}}) }}
             <i class="envelope icon"></i>
         </div>
         {{ form_errors(registrationForm.email) }}
