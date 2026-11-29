@@ -23,3 +23,11 @@ Si un port est déjà utilisé :
   `HTTP_PORT=8000 HTTPS_PORT=4443 HTTP3_PORT=4443 DATABASE_PORT=5434 docker compose up --wait`
 
 > `HTTPS_PORT` et `HTTP3_PORT` doivent avoir la même valeur.
+
+## **Crédits images**
+
+Les photos d'illustration viennent d'[Unsplash](https://unsplash.com) (licence Unsplash : utilisation libre).
+
+| Image | Source |
+|---|---|
+| `assets/images/banniere.jpg` | [Personne en sweat à capuche gris tenant une boîte rouge et blanche](https://unsplash.com/fr/photos/personne-en-sweat-a-capuche-gris-tenant-une-boite-rouge-et-blanche-fqXWl0vD5JU), par Tim Mossholder |
