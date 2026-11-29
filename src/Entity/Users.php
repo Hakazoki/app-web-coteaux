@@ -35,12 +35,11 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
-    #[ORM\Column(length: 80)]
-    private ?string $full_name = null;
+    #[ORM\Column(length: 50)]
+    private ?string $first_name = null;
 
-    #[ORM\ManyToOne(inversedBy: 'users')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Role $role = null;
+    #[ORM\Column(length: 50)]
+    private ?string $last_name = null;
 
     /**
      * @var Collection<int, Order>
@@ -131,26 +130,26 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
         return $data;
     }
 
-    public function getFullName(): ?string
+    public function getFirstName(): ?string
     {
-        return $this->full_name;
+        return $this->first_name;
     }
 
-    public function setFullName(string $full_name): static
+    public function setFirstName(string $first_name): static
     {
-        $this->full_name = $full_name;
+        $this->first_name = $first_name;
 
         return $this;
     }
 
-    public function getRole(): ?Role
+    public function getLastName(): ?string
     {
-        return $this->role;
+        return $this->last_name;
     }
 
-    public function setRole(?Role $role): static
+    public function setLastName(string $last_name): static
     {
-        $this->role = $role;
+        $this->last_name = $last_name;
 
         return $this;
     }

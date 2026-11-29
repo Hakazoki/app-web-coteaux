@@ -18,7 +18,10 @@ class RegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('full_name', null, [
+            ->add('first_name', null, [
+                'constraints' => [new NotBlank(message: 'Indiquez votre prénom.')],
+            ])
+            ->add('last_name', null, [
                 'constraints' => [new NotBlank(message: 'Indiquez votre nom.')],
             ])
             ->add('email')

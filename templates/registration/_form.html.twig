@@ -1,10 +1,16 @@
 {{ form_start(registrationForm) }}
     {{ form_errors(registrationForm) }}
 
-    {{ form_row(registrationForm.full_name, {
-        label: 'Nom et prénom',
-        attr: {placeholder: 'Matthyeu Koch', autocomplete: 'name'}
-    }) }}
+    <div class="two fields">
+        {{ form_row(registrationForm.first_name, {
+            label: 'Prénom',
+            attr: {placeholder: 'Matthyeu', autocomplete: 'given-name'}
+        }) }}
+        {{ form_row(registrationForm.last_name, {
+            label: 'Nom',
+            attr: {placeholder: 'Koch', autocomplete: 'family-name'}
+        }) }}
+    </div>
 
     <div class="field required {{ registrationForm.email.vars.valid ? '' : 'error' }}">
         {{ form_label(registrationForm.email, 'Adresse e-mail') }}
