@@ -43,4 +43,18 @@ class RegistrationController extends AbstractController
             'registrationForm' => $form,
         ]);
     }
+
+    /**
+     * Formulaire d'inscription vide pour faire fonctionner la page d'inscription sous forme de modal.
+     */
+    public function formulaire(): Response
+    {
+        $form = $this->createForm(RegistrationFormType::class, new Users(), [
+            'action' => $this->generateUrl('app_register'),
+        ]);
+
+        return $this->render('registration/_form.html.twig', [
+            'registrationForm' => $form,
+        ]);
+    }
 }

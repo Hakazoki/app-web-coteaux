@@ -1,0 +1,29 @@
+{# Modales de connexion et d'inscription. En cas d'erreur, redirection vers /login et /register. #}
+
+<div class="ui tiny modal" id="modale-connexion">
+    <i class="close icon"></i>
+    <div class="header">
+        <i class="sign in alternate icon"></i> Se connecter
+    </div>
+    <div class="content">
+        {{ include('security/_form.html.twig', {id_prefixe: 'modale-'}) }}
+    </div>
+    <div class="actions">
+        Pas encore de compte ?
+        <a href="{{ path('app_register') }}" data-modale="#modale-inscription">Créer un compte</a>
+    </div>
+</div>
+
+<div class="ui small modal" id="modale-inscription">
+    <i class="close icon"></i>
+    <div class="header">
+        <i class="user plus icon"></i> Créer un compte
+    </div>
+    <div class="scrolling content">
+        {{ render(controller('App\\Controller\\RegistrationController::formulaire')) }}
+    </div>
+    <div class="actions">
+        Déjà inscrit ?
+        <a href="{{ path('app_login') }}" data-modale="#modale-connexion">Se connecter</a>
+    </div>
+</div>

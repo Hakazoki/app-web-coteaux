@@ -1,0 +1,34 @@
+<form method="post" action="{{ path('app_login') }}" class="ui form {{ error|default(false) ? 'error' : 'initial' }}">
+    {% if error|default(false) %}
+        <div class="ui error message">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <div class="field required">
+        <label for="{{ id_prefixe|default('') }}username">Adresse e-mail</label>
+        <div class="ui left icon input">
+            <input
+                type="email"
+                value="{{ last_username|default('') }}"
+                name="_username"
+                id="{{ id_prefixe|default('') }}username"
+                placeholder="gromli@exemple.fr"
+                autocomplete="email"
+                required
+            >
+            <i class="envelope icon"></i>
+        </div>
+    </div>
+
+    <div class="field required">
+        <label for="{{ id_prefixe|default('') }}password">Mot de passe</label>
+        <div class="ui left icon input">
+            <input type="password" name="_password" id="{{ id_prefixe|default('') }}password" autocomplete="current-password" required>
+            <i class="lock icon"></i>
+        </div>
+    </div>
+
+    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+    <div class="ui hidden divider"></div>
+    <button class="ui primary fluid button" type="submit">Se connecter</button>
+</form>

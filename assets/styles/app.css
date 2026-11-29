@@ -106,3 +106,97 @@ body {
 .page-formulaire {
     padding: 2rem 0 3rem;
 }
+
+
+/* PAGE D'ACCUEIL : styles repris de l'exemple Fomantic « homepage » (templates/home.html.twig) */
+
+.masthead.segment {
+    /* Hauteur = 36 % de la largeur (la photo fait 45 % : on rogne un peu de ciel et de premier plan),
+       sans dépasser 70 % de la hauteur de l'écran, et au moins 480 px. */
+    min-height: max(480px, min(36vw, 70vh));
+    padding: 1em 0em;
+}
+
+/* Bannière : l'image est passée par la variable --banniere dans le template, assombrie pour que le texte reste lisible */
+.ui.inverted.vertical.masthead.segment {
+    /* 25 % horizontal : sur écran étroit, on rogne plutôt à droite pour garder le staff (à gauche de la photo).
+       30 % vertical : s'il faut rogner en hauteur, un peu en haut (le ciel) et surtout en bas (le premier plan) */
+    background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), var(--banniere) 25% 30% / cover no-repeat;
+}
+
+/* Carousel sous la bannière : moins d'espace que les autres sections */
+.ui.vertical.segment.etals {
+    padding: 2em 0em 3em;
+}
+
+.ui.vertical.segment.etals .horizontal.divider {
+    margin: 0em 0em 2em;
+}
+
+.masthead h1.ui.header {
+    margin-top: 2em; /* 3em dans l'exemple Fomantic : réduit avec la hauteur de la bannière */
+    margin-bottom: 0em;
+    font-size: 4em;
+    font-weight: normal;
+}
+
+.masthead h2 {
+    font-size: 1.7em;
+    font-weight: normal;
+}
+
+.ui.vertical.stripe {
+    padding: 8em 0em;
+}
+
+.ui.vertical.stripe h3 {
+    font-size: 2em;
+}
+
+.ui.vertical.stripe .button + h3,
+.ui.vertical.stripe p + h3 {
+    margin-top: 3em;
+}
+
+.ui.vertical.stripe .floated.image {
+    clear: both;
+}
+
+.ui.vertical.stripe p {
+    font-size: 1.33em;
+}
+
+.ui.vertical.stripe .horizontal.divider {
+    margin: 3em 0em;
+}
+
+.quote.stripe.segment {
+    padding: 0em;
+}
+
+.quote.stripe.segment .grid .column {
+    padding-top: 5em;
+    padding-bottom: 5em;
+}
+
+@media only screen and (max-width: 700px) {
+    .masthead.segment {
+        min-height: 350px;
+    }
+
+    .masthead h1.ui.header {
+        font-size: 2em;
+        margin-top: 1.5em;
+    }
+
+    .masthead h2 {
+        margin-top: 0.5em;
+        font-size: 1.5em;
+    }
+
+    .ui.vertical.stripe {
+        padding: 4em 0em;
+    }
+}
+
+/* FIN PAGE D'ACCUEIL */

@@ -20,8 +20,21 @@
         <a class="item">Gromli</a>
       </div>
     </div>
-    <div class="item">
-      <div class="ui primary button">Sign Up</div>
-    </div>
+    {% if app.user %}
+      <div class="item">
+        <i class="user icon"></i> {{ app.user.fullName|default(app.user.userIdentifier) }}
+      </div>
+      <a class="item" href="{{ path('app_logout') }}">Se déconnecter</a>
+    {% else %}
+      {# href = page de secours si le JavaScript ne charge pas ; data-modale = la modale à ouvrir #}
+      <a class="item" href="{{ path('app_login') }}" data-modale="#modale-connexion">Se connecter</a>
+      <div class="item">
+        <a class="ui primary button" href="{{ path('app_register') }}" data-modale="#modale-inscription">Créer un compte</a>
+      </div>
+    {% endif %}
   </div>
 </div>
+
+{% if not app.user %}
+  {{ include('_modales_compte.html.twig') }}
+{% endif %}

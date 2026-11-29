@@ -16,6 +16,11 @@ document.addEventListener("turbo:load", () => {
     $(".ui.dropdown").dropdown();
 });
 
+$(document).on("click", "[data-modale]", function (event) {
+    event.preventDefault();
+    $($(this).data("modale")).modal("show");
+});
+
 // boutton modal producteur
 $("#open-modal-maraicher").on("click", function () {
     $("#mon-modal-maraicher").modal("show");
