@@ -34,6 +34,9 @@ class Order
     #[ORM\JoinColumn(nullable: false)]
     private ?Users $Id_User = null;
 
+    #[ORM\ManyToOne(inversedBy: 'orders')]
+    private ?TimeSlot $slot = null;
+
     /**
      * @var Collection<int, SubOrder>
      */
@@ -106,6 +109,18 @@ class Order
     public function setIdUser(?Users $Id_User): static
     {
         $this->Id_User = $Id_User;
+
+        return $this;
+    }
+
+    public function getSlot(): ?TimeSlot
+    {
+        return $this->slot;
+    }
+
+    public function setSlot(?TimeSlot $slot): static
+    {
+        $this->slot = $slot;
 
         return $this;
     }
