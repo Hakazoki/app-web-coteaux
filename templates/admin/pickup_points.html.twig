@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Points de retrait{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'pickup_points'} %}
+        </div>
+
+        <div class="twelve wide column">
+
+            <h1 class="ui header">
+                <i class="map marker alternate icon"></i>
+                <div class="content">
+                    Points de retrait
+                    <div class="sub header">Gestion des lieux de collecte</div>
+                </div>
+            </h1>
+
+            {% if pickupPoints is empty %}
+                <div class="ui placeholder segment">
+                    <div class="ui icon header">
+                        <i class="map marker alternate icon"></i>
+                        Aucun point de retrait pour le moment
+                    </div>
+                    <button class="ui primary button" disabled>
+                        <i class="plus icon"></i> Ajouter un point de retrait
+                    </button>
+                    <p style="margin-top: 1em;"><em>En attente de l'entité PointRetrait.</em></p>
+                </div>
+            {% else %}
+                <table class="ui celled striped table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Adresse</th>
+                            <th class="center aligned">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for point in pickupPoints %}
+                            <tr>
+                                <td>{{ point.name }}</td>
+                                <td>{{ point.address }}</td>
+                                <td class="center aligned">
+                                    <button class="ui small button"><i class="edit icon"></i> Modifier</button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

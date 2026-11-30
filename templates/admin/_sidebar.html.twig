@@ -1,0 +1,14 @@
+<div class="ui vertical fluid menu">
+    <a class="{{ active == 'dashboard' ? 'active' }} item" href="{{ path('app_admin_dashboard') }}">
+        <i class="dashboard icon"></i> Dashboard
+    </a>
+    <a class="{{ active == 'orders' ? 'active' }} item" href="{{ path('app_admin_orders') }}">
+        <i class="shopping cart icon"></i> Commandes
+    </a>
+    <a class="{{ active == 'pickup_points' ? 'active' }} item" href="{{ path('app_admin_pickup_points') }}">
+        <i class="map marker alternate icon"></i> Points de retrait
+    </a>
+    <a class="{{ active == 'slots' ? 'active' }} item" href="{{ path('app_admin_slots') }}">
+        <i class="calendar alternate outline icon"></i> Créneaux
+    </a>
+</div>
