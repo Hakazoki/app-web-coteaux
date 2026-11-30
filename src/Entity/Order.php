@@ -50,24 +50,12 @@ class Order
         return $this->id;
     }
 
-    public function getIdOrder(): ?int
-    {
-        return $this->Id_Order;
-    }
-
-    public function setIdOrder(int $Id_Order): static
-    {
-        $this->Id_Order = $Id_Order;
-
-        return $this;
-    }
-
-    public function getStatus(): ?string
+    public function getStatus(): StatusOrder
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(StatusOrder $status): static
     {
         $this->status = $status;
 
@@ -86,12 +74,12 @@ class Order
         return $this;
     }
 
-    public function getPickupLocation(): ?string
+    public function getPickupLocation(): PickupLocation
     {
         return $this->pickup_location;
     }
 
-    public function setPickupLocation(string $pickup_location): static
+    public function setPickupLocation(PickupLocation $pickup_location): static
     {
         $this->pickup_location = $pickup_location;
 
