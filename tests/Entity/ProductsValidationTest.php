@@ -41,7 +41,10 @@ final class ProductsValidationTest extends KernelTestCase
 
     public function testPrixNulRefuse(): void
     {
-        self::assertCount(1, $this->validateur->validate($this->produit()->setPrice(0)));
+        $erreurs = $this->validateur->validate($this->produit()->setPrice(0));
+
+        self::assertCount(1, $erreurs);
+        self::assertSame('price', $erreurs[0]->getPropertyPath());
     }
 
     private function produit(): Products

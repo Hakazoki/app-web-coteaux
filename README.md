@@ -1,5 +1,24 @@
 # app-web-coteaux
 
+![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![Symfony](https://img.shields.io/badge/Symfony-8.1-000000?logo=symfony&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-FrankenPHP-2496ED?logo=docker&logoColor=white)
+![Fomantic-UI](https://img.shields.io/badge/Fomantic--UI-2.9-35BDB2)
+
+
+Click & collect du **Panier des Coteaux**, un collectif de huit producteurs locaux. Les clients commandent en ligne et choisissent un point et un créneau de retrait, les producteurs préparent leurs lignes de commande et la coordinatrice organise les retraits.
+
+## **Stack**
+
+| Élément | Choix |
+|---|---|
+| Framework | Symfony 8.1 (PHP 8.5) |
+| Serveur | FrankenPHP, via [symfony-docker](https://github.com/dunglas/symfony-docker) |
+| Base de données | PostgreSQL 16, Doctrine ORM et migrations |
+| Front | Twig, [Fomantic-UI](https://fomantic-ui.com) en copie locale, AssetMapper et Stimulus (pas de Node) |
+| E-mails | Mailpit en développement |
+| Tests | PHPUnit |
 
 ## **Install**
 ```bash
@@ -8,6 +27,55 @@ cd app-web-coteaux
 docker compose build --pull
 docker compose up --wait
 ```
+
+> Sous Windows, on recommande de cloner le projet dans un WSL avec l'intégration docker active plutôt que sur windows, autrement windows ralentit très fortement le chargement des pages.
+
+## **Base de données**
+
+Création du schéma puis chargement du jeu de démonstration :
+```bash
+docker compose exec php bin/console doctrine:migrations:migrate
+docker compose exec php bin/console doctrine:fixtures:load
+```
+
+## **Comptes de test**
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Coordinatrice | _à compléter avec les fixtures_ | |
+| Producteur | _à compléter avec les fixtures_ | |
+| Client | _à compléter avec les fixtures_ | |
+
+## **Commandes pratiques**
+
+| Action | Commande |
+|---|---|
+| Lancer les tests | `docker compose exec php bin/phpunit` |
+| Lister les routes | `docker compose exec php bin/console debug:router` |
+| Suivre les logs | `docker compose logs -f php` |
+| Arrêter les conteneurs | `docker compose down` |
+
+## **Tests**
+
+Les tests d'intégration utilisent une base séparée, `app_test`. À créer une fois, puis après chaque nouvelle migration :
+```bash
+docker compose exec php bin/console --env=test doctrine:database:create --if-not-exists
+docker compose exec php bin/console --env=test doctrine:migrations:migrate
+```
+
+Chaque test annule sa transaction à la fin, la base de test reste vide et réutilisable.
+```bash
+docker compose exec php bin/phpunit --testdox
+```
+
+## **Rôles**
+
+| Rôle | Ce qu'il fait |
+|---|---|
+| Client (`ROLE_CLIENT`) | Consulte les produits, compose son panier, choisit un point et un créneau de retrait, suit ses commandes |
+| Producteur (`ROLE_PRODUCTER`) | Gère ses produits et ses stocks, voit uniquement ses lignes de commande et les marque comme préparées, exporte sa liste de préparation en CSV |
+| Coordinatrice (`ROLE_COORDINATOR`) | Gère les points de retrait et les créneaux, suit toutes les commandes, enregistre les retraits |
+
 
 ## **Ports**
 
