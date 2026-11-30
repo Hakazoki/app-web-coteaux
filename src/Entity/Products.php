@@ -72,18 +72,6 @@ class Products
         return $this->id;
     }
 
-    public function getIdProducts(): ?int
-    {
-        return $this->Id_Products;
-    }
-
-    public function setIdProducts(int $Id_Products): static
-    {
-        $this->Id_Products = $Id_Products;
-
-        return $this;
-    }
-
     public function getName(): ?string
     {
         return $this->name;

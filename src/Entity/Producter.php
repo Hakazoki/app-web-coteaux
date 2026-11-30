@@ -44,24 +44,12 @@ class Producter
         return $this->id;
     }
 
-    public function getIdProducter(): ?int
-    {
-        return $this->Id_Producter;
-    }
-
-    public function setIdProducter(int $Id_Producter): static
-    {
-        $this->Id_Producter = $Id_Producter;
-
-        return $this;
-    }
-
-    public function getActivity(): ?string
+    public function getActivity(): Activity
     {
         return $this->activity;
     }
 
-    public function setActivity(string $activity): static
+    public function setActivity(Activity $activity): static
     {
         $this->activity = $activity;
 

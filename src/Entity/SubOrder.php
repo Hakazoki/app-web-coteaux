@@ -39,18 +39,6 @@ class SubOrder
         return $this->id;
     }
 
-    public function getIdSubOrder(): ?int
-    {
-        return $this->Id_Sub_Order;
-    }
-
-    public function setIdSubOrder(int $Id_Sub_Order): static
-    {
-        $this->Id_Sub_Order = $Id_Sub_Order;
-
-        return $this;
-    }
-
     public function getQuantity(): ?float
     {
         return $this->quantity;
@@ -63,12 +51,12 @@ class SubOrder
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): StatusOrder
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(StatusOrder $status): static
     {
         $this->status = $status;
 
