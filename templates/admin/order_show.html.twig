@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande #{{ order.id }}{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'orders'} %}
+        </div>
+
+        <div class="twelve wide column">
+
+            <a href="{{ path('app_admin_orders') }}" class="ui basic button">
+                <i class="arrow left icon"></i> Retour aux commandes
+            </a>
+
+            <h1 class="ui header" style="margin-top: 1em;">
+                <i class="file alternate outline icon"></i>
+                <div class="content">
+                    Commande #{{ order.id }}
+                    <div class="sub header">{{ order.idUser.email }}</div>
+                </div>
+            </h1>
+
+            {# information #}
+            <div class="ui segment">
+                <h3 class="ui header">Informations</h3>
+                <table class="ui definition table">
+                    <tbody>
+                        <tr>
+                            <td>Numéro</td>
+                            <td>#{{ order.id }}</td>
+                        </tr>
+                        <tr>
+                            <td>Client</td>
+                            <td>{{ order.idUser.email }}</td>
+                        </tr>
+                        <tr>
+                            <td>Créneau de retrait</td>
+                            <td>{{ order.timeSlot|date('d/m/Y à H:i') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Point de retrait</td>
+                            <td>{{ order.pickupLocation.value }}</td>
+                        </tr>
+                        <tr>
+                            <td>Statut</td>
+                            <td>
+                                {% if order.status.name == 'FINISHED' %}
+                                    <span class="ui green label"><i class="check icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'READY' %}
+                                    <span class="ui olive label"><i class="box icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'PREPARE' %}
+                                    <span class="ui teal label"><i class="fire icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'CANCELED' %}
+                                    <span class="ui grey label"><i class="ban icon"></i> {{ order.status.value }}</span>
+                                {% else %}
+                                    <span class="ui orange label"><i class="clock icon"></i> {{ order.status.value }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td><strong>{{ order.totalPrice }} €</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {# produits commandé #}
+            <div class="ui segment">
+                <h3 class="ui header">Produits commandés</h3>
+                <table class="ui celled table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Prix</th>
+                            <th>Préparation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for line in order.subOrders %}
+                            <tr>
+                                <td>{{ line.idProducts.name }}</td>
+                                <td>{{ line.quantity }}</td>
+                                <td>{{ line.price }} €</td>
+                                <td>
+                                    {% if line.status.name == 'PENDING' %}
+                                        <span class="ui orange label"><i class="clock icon"></i> À préparer</span>
+                                    {% else %}
+                                        <span class="ui green label"><i class="check icon"></i> {{ line.status.value }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="center aligned">
+                                    <em>Aucun produit dans cette commande.</em>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# actions enregistré le retrait #}
+            {% if order.status.name != 'FINISHED' and order.status.name != 'CANCELED' %}
+                <form method="post" action="{{ path('app_admin_order_pickup', {id: order.id}) }}">
+                    <button type="submit" class="ui green button">
+                        <i class="check icon"></i> Marquer comme retirée
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

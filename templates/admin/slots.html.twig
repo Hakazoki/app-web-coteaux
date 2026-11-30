@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créneaux{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'slots'} %}
+        </div>
+
+        <div class="twelve wide column">
+
+            <h1 class="ui header">
+                <i class="calendar alternate outline icon"></i>
+                <div class="content">
+                    Créneaux
+                    <div class="sub header">Horaires de retrait par point de collecte</div>
+                </div>
+            </h1>
+
+            {% if slots is empty %}
+                <div class="ui placeholder segment">
+                    <div class="ui icon header">
+                        <i class="calendar alternate outline icon"></i>
+                        Aucun créneau configuré
+                    </div>
+                    <button class="ui primary button" disabled>
+                        <i class="plus icon"></i> Ajouter un créneau
+                    </button>
+                    <p style="margin-top: 1em;"><em>En attente de l'entité Creneau.</em></p>
+                </div>
+            {% else %}
+                <table class="ui celled striped table">
+                    <thead>
+                        <tr>
+                            <th>Point de retrait</th>
+                            <th>Jour</th>
+                            <th>Horaire</th>
+                            <th class="center aligned">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                            <tr>
+                                <td>{{ slot.pickupPoint.name }}</td>
+                                <td>{{ slot.day }}</td>
+                                <td>{{ slot.startTime }} - {{ slot.endTime }}</td>
+                                <td class="center aligned">
+                                    <button class="ui small button"><i class="edit icon"></i> Modifier</button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

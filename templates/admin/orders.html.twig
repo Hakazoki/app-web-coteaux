@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'orders'} %}
+        </div>
+
+        <div class="twelve wide column">
+
+            <h1 class="ui header">
+                <i class="shopping cart icon"></i>
+                <div class="content">
+                    Commandes
+                    <div class="sub header">Toutes les commandes de la plateforme</div>
+                </div>
+            </h1>
+
+            <table class="ui celled striped table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Client</th>
+                        <th>Créneau</th>
+                        <th>Total</th>
+                        <th>Statut</th>
+                        <th class="center aligned">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.idUser.email }}</td>
+                            <td>{{ order.timeSlot|date('d/m/Y H:i') }}</td>
+                            <td>{{ order.totalPrice }} €</td>
+                            <td>
+                                {% if order.status.name == 'FINISHED' %}
+                                    <span class="ui green label"><i class="check icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'READY' %}
+                                    <span class="ui olive label"><i class="box icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'PREPARE' %}
+                                    <span class="ui teal label"><i class="fire icon"></i> {{ order.status.value }}</span>
+                                {% elseif order.status.name == 'CANCELED' %}
+                                    <span class="ui grey label"><i class="ban icon"></i> {{ order.status.value }}</span>
+                                {% else %}
+                                    <span class="ui orange label"><i class="clock icon"></i> {{ order.status.value }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="center aligned">
+                                <a href="{{ path('app_admin_order_show', {id: order.id}) }}"
+                                   class="ui small button">
+                                    <i class="eye icon"></i> Voir
+                                </a>
+                                {% if order.status.name != 'FINISHED' and order.status.name != 'CANCELED' %}
+                                    <form method="post"
+                                          action="{{ path('app_admin_order_pickup', {id: order.id}) }}"
+                                          style="display: inline;">
+                                        <button type="submit" class="ui small green button">
+                                            <i class="check icon"></i> Retirée
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="center aligned">
+                                <em>Aucune commande pour le moment.</em>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}
