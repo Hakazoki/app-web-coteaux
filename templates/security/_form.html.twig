@@ -4,7 +4,7 @@
     {% endif %}
 
     <div class="field required">
-        <label for="{{ id_prefixe|default('') }}username">Adresse e-mail</label>
+        <label for="{{ id_prefixe|default('') }}username">{{ 'auth.email'|trans }}</label>
         <div class="ui left icon input">
             <input
                 type="email"
@@ -20,7 +20,7 @@
     </div>
 
     <div class="field required">
-        <label for="{{ id_prefixe|default('') }}password">Mot de passe</label>
+        <label for="{{ id_prefixe|default('') }}password">{{ 'auth.password'|trans }}</label>
         <div class="ui left icon input">
             <input type="password" name="_password" id="{{ id_prefixe|default('') }}password" autocomplete="current-password" required>
             <i class="lock icon"></i>
@@ -30,5 +30,5 @@
     <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
     <div class="ui hidden divider"></div>
-    <button class="ui primary fluid button" type="submit">Se connecter</button>
+    <button class="ui primary fluid button" type="submit">{{ 'auth.login'|trans }}</button>
 </form>

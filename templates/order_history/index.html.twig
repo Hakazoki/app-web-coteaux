@@ -1,0 +1,221 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes{% endblock %}
+
+{% block body %}
+
+    {% set statusColors = {
+        'PENDING': 'orange',
+        'PREPARE': 'blue',
+        'READY': 'green',
+        'FINISHED': 'grey',
+        'CANCELED': 'red'
+    } %}
+
+    <div class="ui container page-commandes">
+
+        <h1 class="ui header">
+            <i class="history icon"></i>
+
+            <div class="content">
+                Mes commandes
+
+                <div class="sub header">
+                    Retrouvez l'ensemble de vos commandes
+                    et suivez leur avancement.
+                </div>
+            </div>
+        </h1>
+
+        <div class="ui divider"></div>
+
+        <p>{{ orders|length }} commande(s)</p>
+
+        {% for order in orders %}
+
+            <article class="ui segments">
+
+                {# En-tête de la commande #}
+
+                <div class="ui secondary clearing segment">
+
+                    <h3 class="ui left floated header">
+                        <i class="shopping basket icon"></i>
+                        Commande n°{{ order.id }}
+                    </h3>
+
+                    <div class="ui right floated
+                        {{ statusColors[order.status.name]|default('grey') }}
+                        label">
+
+                        {{ order.status.value|capitalize }}
+
+                    </div>
+
+                </div>
+
+                {# Informations de retrait #}
+
+                <div class="ui segment">
+
+                    <div class="ui horizontal relaxed list">
+
+                        <div class="item">
+
+                            <i class="map marker alternate icon"></i>
+
+                            <div class="content">
+                                {{ order.pickupLocation.value|capitalize }}
+                            </div>
+
+                        </div>
+
+                        {% if order.timeSlot is not null %}
+
+                            <div class="item">
+
+                                <i class="calendar alternate outline icon"></i>
+
+                                <div class="content">
+                                    {{ order.timeSlot.startAt|date('d/m/Y') }}
+                                </div>
+
+                            </div>
+
+                            <div class="item">
+
+                                <i class="clock outline icon"></i>
+
+                                <div class="content">
+                                    {{ order.timeSlot.startAt|date('H:i') }}
+                                    -
+                                    {{ order.timeSlot.endAt|date('H:i') }}
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="item">
+                                Aucun créneau sélectionné
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {# Tableau des produits #}
+
+                    <h4 class="ui header">
+                        Produits commandés
+                    </h4>
+
+                    <table class="ui celled striped table">
+
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Quantité</th>
+                                <th>Statut</th>
+                                <th class="right aligned">Prix</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for subOrder in order.subOrders %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ subOrder.idProducts.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ subOrder.quantity }}
+
+                                        {% if subOrder.idProducts.pricingType.name == 'KG' %}
+                                            kg
+                                        {% else %}
+                                            unité(s)
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="ui
+                                            {{ statusColors[subOrder.status.name]|default('grey') }}
+                                            label">
+
+                                            {{ subOrder.status.value|capitalize }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td class="right aligned">
+
+                                        {{ subOrder.price|number_format(2, ',', ' ') }} €
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="4" class="center aligned">
+                                        Aucun produit dans cette commande.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {# Total de la commande #}
+
+                <div class="ui secondary clearing segment">
+
+                    <h4 class="ui left floated header">
+                        Total de la commande
+                    </h4>
+
+                    <h3 class="ui right floated header">
+                        {{ order.totalPrice|number_format(2, ',', ' ') }} €
+                    </h3>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            {# Historique vide #}
+
+            <div class="ui placeholder segment">
+
+                <div class="ui icon header">
+
+                    <i class="shopping basket icon"></i>
+
+                    Aucune commande
+
+                </div>
+
+                <p>
+                    Vous n'avez pas encore passé de commande.
+                    Vos prochaines commandes apparaîtront ici.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}

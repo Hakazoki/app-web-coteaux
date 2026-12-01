@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('fr') }}">
+<body>
+    <h1>{{ 'cart.mail.title'|trans }}</h1>
+
+    <p>{{ 'cart.mail.hello'|trans({'%name%': commande.idUser.firstName}) }}</p>
+    <p>{{ 'cart.mail.registered'|trans({'%id%': commande.id}) }}</p>
+
+    <h2>{{ 'cart.mail.pickup'|trans }}</h2>
+    <p>
+        {{ commande.timeSlot.pickupPoint.name }}<br>
+        {% if commande.timeSlot.pickupPoint.address %}
+            {{ commande.timeSlot.pickupPoint.address }}<br>
+        {% endif %}
+        {{ 'cart.mail.pickup_slot'|trans({
+            '%date%': commande.timeSlot.startAt|date('d/m/Y'),
+            '%start%': commande.timeSlot.startAt|date('H:i'),
+            '%end%': commande.timeSlot.endAt|date('H:i')
+        }) }}
+    </p>
+
+    <h2>{{ 'cart.mail.summary'|trans }}</h2>
+    <table cellpadding="8" style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th align="left">{{ 'cart.mail.product'|trans }}</th>
+                <th align="right">{{ 'cart.mail.quantity'|trans }}</th>
+                <th align="right">{{ 'cart.mail.price'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in commande.subOrders %}
+                <tr>
+                    <td>{{ ligne.idProducts.name }}</td>
+                    <td align="right">{{ ligne.quantity }}</td>
+                    <td align="right">{{ ligne.price|number_format(2, ',', ' ') }} €</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2" align="left">{{ 'cart.mail.total'|trans }}</th>
+                <th align="right">{{ commande.totalPrice|number_format(2, ',', ' ') }} €</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p>{{ 'cart.mail.thanks'|trans }}</p>
+</body>
+</html>

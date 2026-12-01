@@ -37,12 +37,10 @@ body {
     width: 100%;
     height: var(--height);
     overflow: hidden;
-    mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000 10% 90%,
-        transparent
-    );
+    mask-image: linear-gradient(to right,
+            transparent,
+            #000 10% 90%,
+            transparent);
 }
 
 .slidercarousel .listcarousel {
@@ -59,9 +57,7 @@ body {
     left: 100%;
     animation: autoRun 10s linear infinite;
     transition: filter 0.5s;
-    animation-delay: calc(
-        (10s / var(--quantity)) * (var(--position) - 1) - 10s
-    ) !important;
+    animation-delay: calc((10s / var(--quantity)) * (var(--position) - 1) - 10s) !important;
 }
 
 .slidercarousel .listcarousel .itemcarousel img {
@@ -156,8 +152,8 @@ body {
     font-size: 2em;
 }
 
-.ui.vertical.stripe .button + h3,
-.ui.vertical.stripe p + h3 {
+.ui.vertical.stripe .button+h3,
+.ui.vertical.stripe p+h3 {
     margin-top: 3em;
 }
 
@@ -225,7 +221,7 @@ body:has(.page-panier) {
 
 /* PAGE PRODUCTEURS */
 
-#container > .column {
+#container>.column {
     display: grid;
     grid-template-rows: subgrid;
     grid-row: span 2;
@@ -251,7 +247,7 @@ body:has(.page-panier) {
     text-align: center;
 }
 
-#container > .column > div > img {
+#container>.column>div>img {
     margin-left: auto;
     margin-right: auto;
 }
@@ -261,4 +257,61 @@ body:has(.page-panier) {
     grid-template-columns: repeat(2, 1fr);
     gap: 2rem 2%;
     padding: 0 2% 2rem;
+}
+
+.page-produits {
+    padding: 2rem 0 3rem;
+}
+
+.page-produits .ui.cards>.card>.image img {
+    height: 14rem;
+    object-fit: cover;
+}
+
+.page-produits .card.produit-rupture {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+body:has(.page-commandes) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page-commandes {
+    flex: 1 0 auto;
+    padding: 2rem 0 3rem;
+}
+
+.page-commandes>.ui.segments {
+    margin-bottom: 2rem;
+}
+
+.page-produit {
+    padding: 2rem 0 3rem;
+}
+
+.page-produit .produit-detail {
+    margin-top: 1rem;
+}
+
+.page-produit img {
+    max-height: 32rem;
+    object-fit: cover;
+}
+
+.page-produit img.produit-rupture {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+.page-produit .produit-prix {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 1rem 0;
+}
+
+.page-produit .produit-suppression {
+    display: inline-block;
 }

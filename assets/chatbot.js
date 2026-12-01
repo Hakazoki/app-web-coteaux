@@ -36,9 +36,11 @@ document.addEventListener('submit', async (e) => {
         const res = await fetch(chatbot.dataset.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text }),
+            // debut : premier message de la conversation, le serveur réextrait alors le stock en CSV
+            body: JSON.stringify({ message: text, debut: !chatbot.dataset.conversation }),
         });
         const data = await res.json();
+        chatbot.dataset.conversation = 'en cours';
         loading.remove();
         addMessage(messages, data.reply ?? data.error ?? 'Erreur inconnue', 'bot');
     } catch {

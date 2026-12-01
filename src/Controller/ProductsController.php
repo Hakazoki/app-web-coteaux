@@ -17,15 +17,15 @@ final class ProductsController extends AbstractController
 {
     // public seulement le catalogue
 
-    #[Route(name: 'app_products_index', methods: ['GET'])]
+        #[Route(name: 'app_products_index', methods: ['GET'])]
     public function index(ProductsRepository $productsRepository): Response
     {
         return $this->render('products/index.html.twig', [
-            'products' => $productsRepository->findAll(),
+            'products' => $productsRepository->findBy([], ['status' => 'ASC', 'name' => 'ASC']),
         ]);
     }
 
-    #[Route('/{id}', name: 'app_products_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_products_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Products $product): Response
     {
         return $this->render('products/show.html.twig', [
@@ -61,7 +61,7 @@ final class ProductsController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_products_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_products_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_PRODUCTER')]
     public function edit(Request $request, Products $product, EntityManagerInterface $entityManager): Response
     {
@@ -83,7 +83,7 @@ final class ProductsController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_products_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_products_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_PRODUCTER')]
     public function delete(Request $request, Products $product, EntityManagerInterface $entityManager): Response
     {

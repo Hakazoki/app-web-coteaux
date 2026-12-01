@@ -1,14 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{# Page de secours : on y arrive si le formulaire de la modale revient avec des erreurs, ou sans JavaScript #}
-{% block title %}Créer un compte{% endblock %}
+{% block title %}{{ 'auth.signup'|trans }}{% endblock %}
 
 {% block body %}
     <div class="ui text container page-formulaire">
         <h1 class="ui header">
             <i class="user plus icon"></i>
             <div class="content">
-                Créer un compte
+                {{ 'auth.signup'|trans }}
             </div>
         </h1>
 
@@ -17,7 +16,7 @@
         </div>
 
         <p class="ui center aligned basic segment">
-            Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+            {{ 'auth.already'|trans }} <a href="{{ path('app_login') }}">{{ 'auth.login'|trans }}</a>
         </p>
     </div>
 {% endblock %}
