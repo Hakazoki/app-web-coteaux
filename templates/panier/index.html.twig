@@ -1,0 +1,186 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier{% endblock %}
+
+{% block body %}
+    {% include '_header.html.twig' %}
+
+    <div class="ui container page-formulaire page-panier">
+        <h1 class="ui header">
+            <i class="shopping basket icon"></i>
+            <div class="content">
+                Mon panier
+                <div class="sub header">Vous choisirez le point et le créneau de retrait à l'étape suivante.</div>
+            </div>
+        </h1>
+
+        {% set confirmations = app.flashes('commande') %}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="ui {{ type == 'success' ? 'positive' : 'warning' }} message">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div data-controller="panier" data-panier-jeton-value="{{ csrf_token('panier') }}">
+            <div class="ui placeholder segment" data-panier-target="vide" {% if lignes is not empty %}hidden{% endif %}>
+                <div class="ui icon header">
+                    <i class="shopping basket icon"></i>
+                    Votre panier est vide.
+                </div>
+                <a class="ui primary button" href="{{ path('app_products_index') }}">Voir les produits de la semaine</a>
+            </div>
+
+            {% if lignes is not empty %}
+                <div data-panier-target="contenu">
+                    <table class="ui unstackable table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th class="right aligned">Prix</th>
+                                <th class="center aligned">Quantité</th>
+                                <th class="right aligned">Sous-total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in lignes %}
+                                {% set produit = ligne.produit %}
+                                <tr data-panier-target="ligne" data-url-modifier="{{ path('app_panier_modifier', {id: produit.id}) }}">
+                                    <td>
+                                        <strong>{{ produit.name }}</strong>
+                                        {% if produit.idProducter %}
+                                            <div class="ui text grey">{{ produit.idProducter.firstName }} {{ produit.idProducter.lastName }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="right aligned">
+                                        {{ produit.price|number_format(2, ',', ' ') }} € / {{ produit.pricingType.value }}
+                                    </td>
+                                    <td class="center aligned">
+                                        <div class="ui mini input">
+                                            <input type="number" min="0" max="{{ produit.quantity }}" value="{{ ligne.quantite }}"
+                                                   aria-label="Quantité de {{ produit.name }}"
+                                                   data-action="change->panier#changer">
+                                        </div>
+                                        <div class="ui text grey" data-panier-target="info"></div>
+                                    </td>
+                                    <td class="right aligned" data-panier-target="sousTotal">
+                                        {{ ligne.sousTotal|number_format(2, ',', ' ') }} €
+                                    </td>
+                                    <td class="right aligned">
+                                        <form method="post" action="{{ path('app_panier_retirer', {id: produit.id}) }}" data-action="submit->panier#retirer">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+                                            <button class="ui basic icon button" type="submit" aria-label="Retirer {{ produit.name }}">
+                                                <i class="trash alternate outline icon"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="right aligned"><strong>Total</strong></th>
+                                <th class="right aligned"><strong data-panier-target="total">{{ total|number_format(2, ',', ' ') }} €</strong></th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="ui stackable two column grid">
+                        <div class="column">
+                            <a class="ui basic button" href="{{ path('app_products_index') }}">
+                                <i class="left arrow icon"></i> Continuer mes achats
+                            </a>
+                            <form method="post" action="{{ path('app_panier_vider') }}" class="en-ligne">
+                                <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+                                <button class="ui basic red button" type="submit">Vider le panier</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="ui basic right aligned segment">
+                <button class="ui primary large button" type="button"
+                        data-modale="{{ app.user ? '#modale-validation' : '#modale-connexion' }}">
+                    <i class="check icon"></i> Valider mon panier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if app.user %}
+        <div class="ui tiny modal" id="modale-validation">
+            <i class="close icon"></i>
+            <div class="header">
+                <i class="calendar check outline icon"></i> Retrait de ma commande
+            </div>
+            <div class="content">
+                <form class="ui form" method="post" action="{{ path('app_panier_valider') }}" id="formulaire-validation">
+                    <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+
+                    <div class="required field">
+                        <label for="choix-point">Lieu de retrait</label>
+                        <select id="choix-point" name="point" required>
+                            <option value="">Choisissez un lieu</option>
+                            {% for point in points %}
+                                <option value="{{ point.id }}">
+                                    {{ point.name }}{% if point.address %} ({{ point.address }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="required field">
+                        <label for="choix-creneau">Créneau</label>
+                        <select id="choix-creneau" name="creneau" required disabled>
+                            <option value="">Choisissez d'abord un lieu</option>
+                            {% for creneau in creneaux %}
+                                <option value="{{ creneau.id }}" data-point="{{ creneau.pickupPoint.id }}" hidden disabled>
+                                    {{ creneau.startAt|date('d/m/Y H:i') }} – {{ creneau.endAt|date('H:i') }}
+                                    ({{ creneau.remainingPlaces }} place{{ creneau.remainingPlaces > 1 ? 's' }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="ui info message">
+                        <i class="euro sign icon"></i>
+                        Total à régler sur place : <strong>{{ total|number_format(2, ',', ' ') }} €</strong>
+                    </div>
+                </form>
+            </div>
+            <div class="actions">
+                <button class="ui basic cancel button" type="button">Annuler</button>
+                <button class="ui primary button" type="submit" form="formulaire-validation">
+                    <i class="check icon"></i> Valider
+                </button>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if confirmations is not empty %}
+        <div class="ui tiny modal" id="modale-confirmation">
+            <div class="header">
+                <i class="green check circle icon"></i> Commande validée
+            </div>
+            <div class="content">
+                {% for message in confirmations %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+                <div class="ui positive message">
+                    <i class="handshake outline icon"></i>
+                    Le paiement se fera sur place (pour éviter les taxes (votez bien en 2027)).
+                </div>
+            </div>
+            <div class="actions">
+                <button class="ui primary approve button" type="button">Compris</button>
+            </div>
+        </div>
+        <script>
+            $('#modale-confirmation').modal('show');
+        </script>
+    {% endif %}
+
+    {% include '_footer.html.twig' %}
+{% endblock %}

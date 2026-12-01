@@ -1,3 +1,264 @@
 body {
-    background-color: skyblue;
+    background-color: whitesmoke;
+}
+
+#container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 2%;
+    padding: 0% 2% 2rem;
+}
+
+/* CAROUSEL */
+
+.cardcarousel {
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    color: white;
+    text-align: center;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.cardcarousel--image {
+    padding: 0;
+}
+
+.cardcarousel p {
+    font-size: 14px;
+    color: white;
+}
+
+.slidercarousel {
+    width: 100%;
+    height: var(--height);
+    overflow: hidden;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 10% 90%,
+        transparent
+    );
+}
+
+.slidercarousel .listcarousel {
+    display: flex;
+    width: 100%;
+    min-width: calc(var(--width) * var(--quantity));
+    position: relative;
+}
+
+.slidercarousel .listcarousel .itemcarousel {
+    width: var(--width);
+    height: var(--height);
+    position: absolute;
+    left: 100%;
+    animation: autoRun 10s linear infinite;
+    transition: filter 0.5s;
+    animation-delay: calc(
+        (10s / var(--quantity)) * (var(--position) - 1) - 10s
+    ) !important;
+}
+
+.slidercarousel .listcarousel .itemcarousel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@keyframes autoRun {
+    from {
+        left: 100%;
+    }
+
+    to {
+        left: calc(var(--width) * -1);
+    }
+}
+
+.slidercarousel:hover .itemcarousel {
+    animation-play-state: paused !important;
+    filter: grayscale(1);
+}
+
+.slidercarousel .itemcarousel:hover {
+    filter: grayscale(0);
+}
+
+.slidercarousel[reverse="true"] .itemcarousel {
+    animation: reversePlay 10s linear infinite;
+}
+
+@keyframes reversePlay {
+    from {
+        left: calc(var(--width) * -1);
+    }
+
+    to {
+        left: 100%;
+    }
+}
+
+/* FIN CAROUSEL */
+
+.page-formulaire {
+    padding: 2rem 0 3rem;
+}
+
+/* PAGE D'ACCUEIL : styles repris de l'exemple Fomantic « homepage » (templates/home.html.twig) */
+
+.masthead.segment {
+    /* Hauteur = 36 % de la largeur (la photo fait 45 % : on rogne un peu de ciel et de premier plan),
+       sans dépasser 70 % de la hauteur de l'écran, et au moins 480 px. */
+    min-height: max(480px, min(36vw, 70vh));
+    padding: 1em 0em;
+}
+
+/* Bannière : l'image est passée par la variable --banniere dans le template, assombrie pour que le texte reste lisible */
+.ui.inverted.vertical.masthead.segment {
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+        var(--banniere) 25% 30% / cover no-repeat;
+}
+
+/* Carousel sous la bannière : moins d'espace que les autres sections */
+.ui.vertical.segment.etals {
+    padding: 2em 0em 3em;
+}
+
+.ui.vertical.segment.etals .horizontal.divider {
+    margin: 0em 0em 2em;
+}
+
+.masthead h1.ui.header {
+    margin-top: 2em;
+    /* 3em dans l'exemple Fomantic : réduit avec la hauteur de la bannière */
+    margin-bottom: 0em;
+    font-size: 4em;
+    font-weight: normal;
+}
+
+.masthead h2 {
+    font-size: 1.7em;
+    font-weight: normal;
+}
+
+.ui.vertical.stripe {
+    padding: 8em 0em;
+}
+
+.ui.vertical.stripe h3 {
+    font-size: 2em;
+}
+
+.ui.vertical.stripe .button + h3,
+.ui.vertical.stripe p + h3 {
+    margin-top: 3em;
+}
+
+.ui.vertical.stripe .floated.image {
+    clear: both;
+}
+
+.ui.vertical.stripe p {
+    font-size: 1.33em;
+}
+
+.ui.vertical.stripe .horizontal.divider {
+    margin: 3em 0em;
+}
+
+.quote.stripe.segment {
+    padding: 0em;
+}
+
+.quote.stripe.segment .grid .column {
+    padding-top: 5em;
+    padding-bottom: 5em;
+}
+
+@media only screen and (max-width: 700px) {
+    .masthead.segment {
+        min-height: 350px;
+    }
+
+    .masthead h1.ui.header {
+        font-size: 2em;
+        margin-top: 1.5em;
+    }
+
+    .masthead h2 {
+        margin-top: 0.5em;
+        font-size: 1.5em;
+    }
+
+    .ui.vertical.stripe {
+        padding: 4em 0em;
+    }
+}
+
+/* FIN PAGE D'ACCUEIL */
+
+/* PAGE PANIER : le contenu prend la hauteur libre pour que le footer reste en bas de l'écran */
+body:has(.page-panier) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page-panier {
+    flex: 1 0 auto;
+}
+
+.en-ligne {
+    display: inline;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* PAGE PRODUCTEURS */
+
+#container > .column {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+}
+
+.producer-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0 0 0.25rem;
+}
+
+.producer-title .button {
+    margin: 0;
+}
+
+.producer-name {
+    margin: 0 0 1rem;
+    color: #666;
+    text-align: center;
+}
+
+#container > .column > div > img {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 2%;
+    padding: 0 2% 2rem;
 }

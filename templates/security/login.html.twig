@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{# Page de secours : on y revient après un échec de connexion depuis la modale (avec le message d'erreur), ou sans JavaScript #}
+{% block title %}Se connecter{% endblock %}
+
+{% block body %}
+    <div class="ui text container page-formulaire">
+        <h1 class="ui header">
+            <i class="sign in alternate icon"></i>
+            <div class="content">Se connecter</div>
+        </h1>
+
+        {% if app.user %}
+            <div class="ui info message">
+                Vous êtes connecté en tant que {{ app.user.userIdentifier }}. <a href="{{ logout_path() }}">Se déconnecter</a>
+            </div>
+        {% endif %}
+
+        <div class="ui segment">
+            {{ include('security/_form.html.twig') }}
+        </div>
+
+        <p class="ui center aligned basic segment">
+            Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a>
+        </p>
+    </div>
+{% endblock %}

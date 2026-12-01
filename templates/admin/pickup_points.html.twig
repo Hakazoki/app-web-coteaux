@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Points de retrait{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'pickup_points'} %}
+        </div>
+
+        <div class="twelve wide column">
+            <h1 class="ui header">
+                <i class="map marker alternate icon"></i>
+                <div class="content">
+                    Points de retrait
+                    <div class="sub header">Gestion des lieux de collecte</div>
+                </div>
+            </h1>
+
+            {# messages flash #}
+            {% for message in app.flashes('success') %}
+                <div class="ui success message">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="ui error message">{{ message }}</div>
+            {% endfor %}
+
+            <a class="ui primary button" href="{{ path('app_admin_pickup_point_new') }}" style="margin-bottom: 1em;">
+                <i class="plus icon"></i> Ajouter un point de retrait
+            </a>
+
+            {# liste des points de retrait #}
+            {% if pickupPoints is empty %}
+                <div class="ui placeholder segment">
+                    <div class="ui icon header">
+                        <i class="map marker alternate icon"></i>
+                        Aucun point de retrait pour le moment
+                    </div>
+                </div>
+            {% else %}
+                <table class="ui celled striped table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Adresse</th>
+                            <th>Lieu</th>
+                            <th class="center aligned">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for point in pickupPoints %}
+                            <tr>
+                                <td>{{ point.name }}</td>
+                                <td>{{ point.address }}</td>
+                                <td>{{ point.location.value }}</td>
+                                <td class="center aligned">
+                                    <a class="ui small button" href="{{ path('app_admin_pickup_point_edit', {id: point.id}) }}">
+                                        <i class="edit icon"></i> Modifier
+                                    </a>
+                                    <form method="post" action="{{ path('app_admin_pickup_point_delete', {id: point.id}) }}" style="display: inline-block;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-point' ~ point.id) }}">
+                                        <button type="submit" class="ui small red button">
+                                            <i class="trash icon"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{# Bannière #}
+<div
+    class="ui inverted vertical masthead center aligned segment"
+    style="--banniere: url('{{ asset('images/banniere.jpg') }}')"
+>
+    <div class="ui text container">
+        <h1 class="ui inverted header">Le Panier des Coteaux</h1>
+        <h2>Les produits de huit fermes du coin, prêts à être dégustés.</h2>
+        <a class="ui huge primary button" href="{{ path('app_products_index') }}">
+            Voir les produits <i class="right arrow icon"></i>
+        </a>
+    </div>
+</div>
+
+{# Carousel des produits sous la bannière #}
+<div class="ui vertical segment etals">
+    <div class="ui text container">
+        <h4 class="ui horizontal header divider">
+            <i class="shopping basket icon"></i> Sur les étals en ce moment
+        </h4>
+    </div>
+    {% include 'carousel.html.twig' %}
+</div>
+
+<div class="ui vertical stripe segment">
+    <div class="ui middle aligned stackable grid container">
+        <div class="row">
+            <div class="eight wide column">
+                <h3 class="ui header">Cultivé à moins de 20 km</h3>
+                <p>Nos huit producteurs travaillent tous dans un rayon de 20 km. Vos carottes ont fait moins de route que vous pour venir au marché.</p>
+                <h3 class="ui header">Récolté pour vous, avec tendresse</h3>
+                <p>Nos producteurs font tout leur possible pour ne pas choquer les courges et les manipulent avec un savoir-faire d'exception.</p>
+            </div>
+            <div class="six wide right floated column">
+                <img src="{{ asset('images/producteurs/didier.jpg') }}" class="ui large bordered rounded image" alt="Un de nos maraîchers dans sa serre">
+            </div>
+        </div>
+        <div class="row">
+            <div class="center aligned column">
+                <a class="ui huge button" href="{{ path('app_about') }}">Rencontrer les producteurs</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ui vertical stripe quote segment">
+    <div class="ui equal width stackable internally celled grid">
+        <div class="center aligned row">
+            <div class="column">
+                <h3>« Le miel, c'est simple : les abeilles font tout, et moi j'encaisse. »</h3>
+                <p>— notre apicultrice, en toute modestie</p>
+            </div>
+            <div class="column">
+                <h3>« Je braque toujours des banques. Mais depuis que je connais le Panier des Coteaux, tout le butin finance l'agriculture locale. »</h3>
+                <p>
+                    <img src="{{ asset('images/gromli.jpg') }}" class="ui avatar image" alt=""> <b>Gromli</b>, ennemi public n° 1 et client fidèle
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ui vertical stripe segment">
+    <div class="ui text container">
+        <h3 class="ui header">Comment ça marche ?</h3>
+        <p>Vous composez votre panier en ligne, vous choisissez un créneau, puis vous passez le chercher au marché le samedi matin ou à la grange, deux soirs par semaine.</p>
+        {% if not app.user %}
+            <a class="ui large button" href="{{ path('app_register') }}" data-modale="#modale-inscription">Créer un compte</a>
+        {% endif %}
+
+        <h4 class="ui horizontal header divider">
+            <i class="leaf icon"></i> Nos méthodes
+        </h4>
+        <h3 class="ui header">De succulents produits de saison</h3>
+        <p>Contrairement <del>au Grand Buffet</del> à d'autres, nous ne proposons que des produits bien mûrs et goûteux, choisis un par un par nos producteurs.</p>
+
+    </div>
+</div>

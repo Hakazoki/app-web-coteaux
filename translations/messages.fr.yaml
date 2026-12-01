@@ -1,0 +1,17 @@
+nav:
+    home: Accueil
+    search: Rechercher un produit
+    signup: S'inscrire
+    login: Se connecter
+    logout: Se déconnecter
+    cart: Panier
+    language: Choisir une langue
+
+footer:
+    about: À propos
+    producers: Nos producteurs
+    contact: Nous contacter
+    reglement: Règlement
+    cgv: Conditions générales de vente
+    mention: Mentions légales
+    tagline: Des produits locaux, faits avec amour.

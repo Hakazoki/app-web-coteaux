@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Producteur{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+
+    <h1 class="ui header">
+        <i class="dashboard icon"></i>
+        <div class="content">
+            Tableau de bord
+            <div class="sub header">
+                Bienvenue {{ app.user ? app.user.firstName ~ ' ' ~ app.user.lastName : 'Producteur' }}
+            </div>
+        </div>
+    </h1>
+
+    {% include '_flashes.html.twig' %}
+
+    {# stats stock #}
+    <div class="ui three stackable cards">
+        <div class="ui card">
+            <div class="content">
+                <div class="ui blue statistic">
+                    <div class="value">{{ totalProducts }}</div>
+                    <div class="label">Produits</div>
+                </div>
+            </div>
+        </div>
+        <div class="ui card">
+            <div class="content">
+                <div class="ui green statistic">
+                    <div class="value">{{ totalStock }}</div>
+                    <div class="label">Stock total</div>
+                </div>
+            </div>
+        </div>
+        <div class="ui card">
+            <div class="content">
+                <div class="ui red statistic">
+                    <div class="value">{{ lowStock }}</div>
+                    <div class="label">Stock faible</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# alert pour stock faible #}
+    {% if lowStock > 0 %}
+        <div class="ui warning message">
+            <i class="warning sign icon"></i>
+            {{ lowStock }} produit(s) ont un stock inférieur à 5.
+        </div>
+    {% endif %}
+
+    {# commande a prèparer #}
+    <a class="ui right floated basic green button" href="{{ path('app_producter_preparation_csv') }}" download>
+        <i class="download icon"></i> Exporter la liste (CSV)
+    </a>
+    <h2 class="ui header">
+        <i class="tasks icon"></i>
+        <div class="content">
+            Commandes à préparer
+            <div class="sub header">Les lignes de commande concernant vos produits</div>
+        </div>
+    </h2>
+
+    <table class="ui celled striped table">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix</th>
+                <th>Commande</th>
+                <th>État</th>
+                <th class="center aligned">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in orderLines %}
+                <tr>
+                    <td>{{ line.idProducts.name }}</td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ line.price }} €</td>
+                    <td>#{{ line.idOrder.id }}</td>
+                    <td>
+                        {% if line.status.name == 'PENDING' %}
+                            <span class="ui orange label"><i class="clock icon"></i> À préparer</span>
+                        {% elseif line.status.name == 'PREPARE' %}
+                            <span class="ui teal label"><i class="fire icon"></i> En préparation</span>
+                        {% elseif line.status.name == 'READY' %}
+                            <span class="ui green label"><i class="check icon"></i> Prête</span>
+                        {% else %}
+                            <span class="ui grey label">{{ line.status.value }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="center aligned">
+                        {% if line.status.name in ['PENDING', 'PREPARE'] %}
+                            <form method="post"
+                                  action="{{ path('app_producter_order_line_prepare', {id: line.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('prepare' ~ line.id) }}">
+                                <button type="submit" class="ui small green button">
+                                    <i class="check icon"></i> Préparée
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="center aligned">
+                        <em>Aucune commande à préparer. 🎉</em>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {# mes produits/stocks #}
+    <h2 class="ui header">
+        <i class="box icon"></i>
+        <div class="content">Mes produits</div>
+    </h2>
+
+    <table class="ui celled striped table">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Stock</th>
+                <th>État</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                <tr class="{{ product.quantity < 5 ? 'warning' }}">
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>
+                        {% if product.quantity < 5 %}
+                            <span class="ui red label"><i class="warning icon"></i> Stock faible</span>
+                        {% else %}
+                            <span class="ui green label"><i class="check icon"></i> OK</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="center aligned">
+                        <em>Aucun produit pour le moment.</em>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

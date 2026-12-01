@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Coordinatrice{% endblock %}
+
+
+{% block body %}
+    {% include '_header.html.twig' %}
+
+    <div class="ui container" style="padding: 2em 0;">
+    <div class="ui grid">
+
+        {# sidebar #}
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'dashboard'} %}
+        </div>
+
+        {# contenu #}
+        <div class="twelve wide column">
+
+            <h1 class="ui header">
+                <i class="clipboard list icon"></i>
+                <div class="content">
+                    Espace Coordinatrice
+                    <div class="sub header"> Bienvenue {{ app.user ? app.user.firstName ~ ' ' ~ app.user.lastName : 'sur votre espace' }}</div>
+                </div>
+            </h1>
+
+            {% include '_flashes.html.twig' %}
+
+            {# stats #}
+            <div class="ui four stackable cards">
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui blue statistic">
+                            <div class="value">{{ totalOrders }}</div>
+                            <div class="label">Commandes totales</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui teal statistic">
+                            <div class="value">{{ pendingOrders }}</div>
+                            <div class="label">En attente</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui green statistic">
+                            <div class="value">{{ finishedOrders }}</div>
+                            <div class="label">Retirées</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui red statistic">
+                            <div class="value">{{ notPickedUp|length }}</div>
+                            <div class="label">Non retirées</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# tableau commande #}
+            <h2 class="ui header">Commandes récentes</h2>
+
+            <table class="ui celled striped table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th class="center aligned">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recentOrders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.idUser.email }}</td>
+                            <td>
+                                {% if order.status.value == 'retiré' %}
+                                    <span class="ui green label"><i class="check icon"></i> Retirée</span>
+                                {% elseif order.status.value == 'annulé' %}
+                                    <span class="ui grey label">Annulée</span>
+                                {% else %}
+                                    <span class="ui teal label"><i class="clock icon"></i> {{ order.status.value|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="center aligned">
+                                {% if order.status.value not in ['retiré', 'annulé'] %}
+                                    <form method="post" action="{{ path('app_admin_order_pickup', {id: order.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('pickup' ~ order.id) }}">
+                                        <button type="submit" class="ui small green button">
+                                            <i class="check icon"></i> Marquer retirée
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="center aligned">
+                                <em>Aucune commande pour le moment.</em>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {# commande pas retiré #}
+            <div class="ui red segment">
+                <h2 class="ui header">
+                    <i class="exclamation triangle icon"></i>
+                    <div class="content">
+                        Commandes non retirées
+                        <div class="sub header">À traiter en priorité</div>
+                    </div>
+                </h2>
+                {% if notPickedUp is not empty %}
+                    <table class="ui celled table">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Client</th>
+                                <th>Créneau dépassé</th>
+                                <th>Statut</th>
+                                <th class="center aligned">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in notPickedUp %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.idUser.email }}</td>
+                                    <td>{{ order.timeSlot.endAt|date('d/m/Y H:i') }}</td>
+                                    <td>{{ order.status.value|capitalize }}</td>
+                                    <td class="center aligned">
+                                        <form method="post" action="{{ path('app_admin_order_pickup', {id: order.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('pickup' ~ order.id) }}">
+                                            <button type="submit" class="ui small green button">
+                                                <i class="check icon"></i> Marquer retirée
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p><em>Aucune commande non retirée.</em></p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

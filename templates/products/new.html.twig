@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau produit{% endblock %}
+
+{% block body %}
+    <div class="ui text container page-formulaire">
+        <h1 class="ui header">
+            <i class="leaf icon"></i>
+            <div class="content">
+                Nouveau produit
+                <div class="sub header">Entrez les informations de votre produit.</div>
+            </div>
+        </h1>
+
+        <div class="ui segment">
+            {{ include('products/_form.html.twig', {button_label: 'Créer le produit'}) }}
+        </div>
+    </div>
+{% endblock %}

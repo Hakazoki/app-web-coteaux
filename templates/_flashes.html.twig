@@ -1,0 +1,5 @@
+{% for type in ['success', 'warning', 'error'] %}
+    {% for message in app.flashes(type) %}
+        <div class="ui {{ type }} message">{{ message }}</div>
+    {% endfor %}
+{% endfor %}
