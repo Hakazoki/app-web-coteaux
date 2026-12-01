@@ -4,18 +4,18 @@
         <div class="ui raised segments">
 
             <div class="ui green inverted segment">
-                <i class="leaf icon"></i> Assistant
+                <i class="leaf icon"></i> {{ 'chatbot.title'|trans }}
                 <i class="close link icon chatbot-close" style="float: right;"></i>
             </div>
 
             <div class="ui segment chatbot-messages" style="height: 350px; overflow-y: auto;">
-                <div class="ui segment">Bonjour ! Comment puis-je vous aider ?</div>
+                <div class="ui segment">{{ 'chatbot.greeting'|trans }}</div>
             </div>
 
             <div class="ui segment">
                 <form class="chatbot-form">
                     <div class="ui fluid action input">
-                        <input type="text" name="message" placeholder="Votre question..." autocomplete="off" maxlength="500" required>
+                        <input type="text" name="message" placeholder="{{ 'chatbot.placeholder'|trans }}" autocomplete="off" maxlength="500" required>
                         <button type="submit" class="ui green icon button">
                             <i class="paper plane icon"></i>
                         </button>
@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <button type="button" class="ui green circular huge icon button chatbot-toggle" style="float: right;" aria-label="Ouvrir l'assistant">
+    <button type="button" class="ui green circular huge icon button chatbot-toggle" style="float: right;" aria-label="{{ 'chatbot.open'|trans }}">
         <i class="comments icon"></i>
     </button>
 </div>

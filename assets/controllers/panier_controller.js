@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     static targets = ['ligne', 'sousTotal', 'info', 'total', 'vide', 'contenu'];
-    static values = { jeton: String };
+    static values = { jeton: String, stockMessage: String };
 
     async changer(event) {
         const champ = event.target;
@@ -17,7 +17,7 @@ export default class extends Controller {
         champ.value = etat.quantite;
         ligne.querySelector('[data-panier-target="sousTotal"]').textContent = etat.sousTotal;
         ligne.querySelector('[data-panier-target="info"]').textContent =
-            etat.quantite < demandee ? `Seulement ${etat.stock} en stock` : '';
+            etat.quantite < demandee ? this.stockMessageValue.replace('%count%', etat.stock) : '';
         this.mettreAJour(etat, ligne);
     }
 

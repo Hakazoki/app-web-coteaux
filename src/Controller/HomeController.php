@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\ProductsRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,9 +16,11 @@ final class HomeController extends AbstractController
         return $this->redirectToRoute('app_home');
     }
     #[Route('/home', name: 'app_home')]
-    public function home(): Response
+    public function home(ProductsRepository $products): Response
     {
-        return $this->render('home/home.html.twig');
+        return $this->render('home/home.html.twig', [
+            'carouselProducts' => $products->findRandomWithImages(),
+        ]);
     }
     #[Route('/about', name : 'app_about')]
     public function about(): Response

@@ -6,3 +6,167 @@ nav:
     logout: Digevreañ
     cart: Paner
     language: Dibab ur yezh
+
+footer:
+    about: Diwar-benn
+    producers: Hor produerien
+    contact: Mont e darempred
+    reglement: Reolennoù
+    cgv: Divizoù hollek ar gwerzh
+    mention: Menegoù lezennel
+    tagline: Produioù lec'hel, graet gant karantez.
+
+home:
+    subtitle: Produioù eus eizh feurm ar vro, prest da vezañ tañvaet.
+    see_products: Gwelet ar produioù
+    on_stalls: War an estaloù bremañ
+    local_title: Kreskaet nebeutoc'h eget 20 km a-hed
+    local_text: Hor eizh produer a labour holl en ur c'helc'h a 20 km. Ho karotez zo bet nebeutoc'h a hent eget c'hwi evit dont d'ar marc'had.
+    harvest_title: Lazhet evidoc'h, gant tener
+    harvest_text: Hor produerien a ra ar pep gwellañ evit chom hep sebezañ ar c'hourzh ha stur int anezho gant un anaoudegezh dibar.
+    greenhouse_alt: Unan eus hor louzaouerien en e di gwer
+    meet_producers: Kejañ gant ar produerien
+    quote_honey: "« Ar mel zo aes : ar gwenan a ra pep tra, ha me a bak an arc'hant. »"
+    quote_honey_by: — hor gwenaner, en ur vezañ habask
+    quote_gromli: "« Bepred e laeran bankoù. Met abaoe ma anavezan Paner ar C'hoajoù, an holl laeroñs a bae al labour-douar lec'hel. »"
+    quote_gromli_role: ", enebour foran niv. 1 ha prenour fidel"
+    how_title: Penaos ez a en-dro ?
+    how_text: C'hwi a gempenn ho paner enlinenn, a ziuzh un eur, ha goude ez it d'e gerc'hat er marc'had d'ar Sadorn vintin pe er c'hraou, div noz bep sizhun.
+    create_account: Krouiñ ur gont
+    methods: Hor doareoù
+    seasonal_title: Produioù mat-tre eus ar c'houlz
+    seasonal_before: Dre ma n'eo ket
+    seasonal_struck: ar Banvez Bras
+    seasonal_after: evel re all, ne ginnigomp nemet produioù brav ha blazus, dibabet unan-ha-unan gant hor produerien.
+
+producers:
+    title: Hor produerien
+    intro: Hor holl produerien a ginnig produioù lec'hel graet gant karantez.
+    more: Muioc'h a ditouroù
+    role:
+        maraicher: Louzaouer
+        fromager: Fourmaj
+        boulangere: Bouloñjerez
+        apicultrice: Gwenanerez
+        volaille: Maget a labous
+        jusdepomme: Sistr-avaloù
+        vigneron: Gwinierez
+        plante: Plantennoù c'hwek
+    modal:
+        maraicher: Louzaouer
+        fromager: Fourmaj
+        boulangere: Bouloñjerez
+        apicultrice: Gwenanerez
+        volaille: Maget a labous
+        jusdepomme: Produer sistr-avaloù
+        vigneron: Gwinierez
+        plante: Dastumer plantennoù c'hwek
+
+products:
+    title: Hor produioù
+    subtitle: Produioù hor produerien lec'hel.
+    empty: Produ ebet evit ar mare.
+    available: Hegerz
+    out_of_stock: Echu eo
+    per_kg: kg
+    per_unit: unanenn
+    by: Gant
+    back: Distreiñ d'ar produioù
+    delay_one: "Termen : %count% deiz"
+    delay_many: "Termen : %count% devezh"
+    in_stock: "E stok : %count%"
+    unavailable: N'eo ket hegerz ar produ-mañ evit ar mare.
+    add_to_cart: Ouzhpennañ er paner
+    quantity: Kementad
+    edit: Kemmañ
+    delete: Dilemel
+    delete_confirm: Dilemel ar produ-mañ ?
+    new_title: Produ nevez
+    new_subtitle: Skrivit titouroù ho produ.
+    create: Krouiñ ar produ
+    edit_title: Kemmañ ar produ
+    update: Hizivaat
+    save: Enrollañ
+    cancel: Nullañ
+    form:
+        product: Ar produ
+        name: Anv ar produ
+        name_placeholder: "Da skouer : tomatez kalon-yar"
+        producer: Produer
+        description: Deskrivadur
+        description_placeholder: "Titouroù ouzhpenn : seurt, dalc'h, kuzulioù…"
+        image: Skeudenn
+        image_placeholder: Chomlec'h ar skeudenn
+        price_stock: Priz ha stok
+        price: Priz
+        sold_by: Gwerzhet dre
+        sold_by_placeholder: "kg, pezh, bod…"
+        stock: Stok hegerz
+        availability: Hegerzded
+        status: Stad
+        status_placeholder: "Da skouer : hegerz"
+        delay: Termen prientiñ
+
+cart:
+    title: Ma faner
+    subtitle: Dibab a reot al lec'h hag an eur gerc'hat er pazenn da-heul.
+    empty: Goullo eo ho paner.
+    see_products: Gwelet produioù ar sizhun
+    product: Produ
+    price: Priz
+    quantity: Kementad
+    quantity_of: Kementad eus %name%
+    subtotal: Is-hollad
+    total: Hollad
+    remove: Tennañ %name%
+    continue: Kenderc'hel gant ma bruderezh
+    clear: Goullonderiñ ar paner
+    validate: Kadarnaat ma faner
+    pickup_title: Kerc'hat ma ourdenn
+    pickup_place: Lec'h kerc'hat
+    choose_place: Dibabit ul lec'h
+    slot: Eur
+    choose_place_first: Dibabit ul lec'h da gentañ
+    place_one: "%count% plas"
+    place_many: "%count% plas"
+    to_pay: "Hollad da baeañ war al lec'h :"
+    cancel: Nullañ
+    confirm: Kadarnaat
+    ordered: Ourdenn kadarnaet
+    payment_note: Ar paeamant a vo graet war al lec'h (evit tec'hout diouzh an taosoù (votit mat e 2027)).
+    understood: Komprenet
+    only_stock: "Nemet %count% e stok"
+    mail:
+        title: Kadarnaet eo ho ourdenn
+        hello: Demat %name%,
+        registered: Enrollet hon eus mat ho ourdenn #%id%.
+        pickup: Kerc'hat
+        pickup_slot: D'an %date% eus %start% da %end%
+        summary: Berradenn
+        product: Produ
+        quantity: Kementad
+        price: Priz
+        total: Hollad da baeañ war al lec'h
+        thanks: Trugarez evit hoc'h ourdenn.
+
+auth:
+    login: Kevreañ
+    logout: Digevreañ
+    email: Chomlec'h postel
+    password: Ger-tremen
+    password_confirm: Kadarnaat ar ger-tremen
+    password_hint: 6 arouezenn d'an nebeutañ.
+    first_name: Anv-bihan
+    last_name: Anv
+    no_account: Kont ebet c'hoazh ?
+    already: Enskrivet dija ?
+    signup: Krouiñ ur gont
+    signup_button: Krouiñ ma c'hont
+    accept_terms: Asantiñ a ran d'an divizoù implijout
+    logged_as: Kevreet oc'h evel %user%.
+
+chatbot:
+    title: Skoazeller
+    greeting: Demat ! Penaos e c'hellan sikour ac'hanoc'h ?
+    placeholder: Ho kelennadenn...
+    open: Digeriñ ar skoazeller

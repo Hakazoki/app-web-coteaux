@@ -287,3 +287,31 @@ body:has(.page-commandes) {
 .page-commandes>.ui.segments {
     margin-bottom: 2rem;
 }
+
+.page-produit {
+    padding: 2rem 0 3rem;
+}
+
+.page-produit .produit-detail {
+    margin-top: 1rem;
+}
+
+.page-produit img {
+    max-height: 32rem;
+    object-fit: cover;
+}
+
+.page-produit img.produit-rupture {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+.page-produit .produit-prix {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 1rem 0;
+}
+
+.page-produit .produit-suppression {
+    display: inline-block;
+}

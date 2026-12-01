@@ -16,6 +16,19 @@ class ProductsRepository extends ServiceEntityRepository
         parent::__construct($registry, Products::class);
     }
 
+    public function findRandomWithImages(int $limit = 8): array
+    {
+        $products = $this->createQueryBuilder('p')
+            ->andWhere('p.image IS NOT NULL')
+            ->andWhere("p.image <> ''")
+            ->getQuery()
+            ->getResult();
+
+        shuffle($products);
+
+        return array_slice($products, 0, $limit);
+    }
+
 //    /**
 //     * @return Products[] Returns an array of Products objects
 //     */

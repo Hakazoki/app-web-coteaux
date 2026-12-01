@@ -15,7 +15,7 @@
   <div class="right menu">
     <div class="ui dropdown item">
       <i class="globe icon"></i>
-      {{ locales[app.request.locale]|default('Choisir une langue') }}
+      {{ locales[app.request.locale]|default('nav.language'|trans) }}
       <i class="dropdown icon"></i>
       <div class="menu">
         {% for code, label in locales %}
