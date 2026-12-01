@@ -2,11 +2,14 @@
 
 namespace App\Entity;
 
+use App\Enum\Status;
+use App\Enum\PricingType;
 use App\Repository\ProductsRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductsRepository::class)]
 class Products
@@ -17,27 +20,36 @@ class Products
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Le nom du produit est obligatoire.')]
+    #[Assert\Length(max: 50, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $name = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $status = null;
+    #[ORM\Column(enumType: Status::class)]
+    private Status $status = Status::DISPO;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Le délai est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'Le délai ne peut pas être négatif.')]
     private ?int $delay = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: "L'image est obligatoire.")]
     private ?string $image = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(length: 50)]
-    private ?string $pricing_type = null;
+    #[ORM\Column(enumType: PricingType::class)]
+    private PricingType $pricing_type = PricingType::UNIT;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Le prix est obligatoire.')]
+    #[Assert\Positive(message: 'Le prix doit être supérieur à 0.')]
     private ?float $price = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Le stock est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'Le stock ne peut pas être négatif.')]
     private ?int $quantity = null;
 
     #[ORM\ManyToOne(inversedBy: 'products')]
@@ -60,18 +72,6 @@ class Products
         return $this->id;
     }
 
-    public function getIdProducts(): ?int
-    {
-        return $this->Id_Products;
-    }
-
-    public function setIdProducts(int $Id_Products): static
-    {
-        $this->Id_Products = $Id_Products;
-
-        return $this;
-    }
-
     public function getName(): ?string
     {
         return $this->name;
@@ -84,12 +84,12 @@ class Products
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): Status
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(Status $status): static
     {
         $this->status = $status;
 
@@ -132,12 +132,12 @@ class Products
         return $this;
     }
 
-    public function getPricingType(): ?string
+    public function getPricingType(): PricingType
     {
         return $this->pricing_type;
     }
 
-    public function setPricingType(string $pricing_type): static
+    public function setPricingType(PricingType $pricing_type): static
     {
         $this->pricing_type = $pricing_type;
 

@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier{% endblock %}
+
+{% block body %}
+    {% include '_header.html.twig' %}
+
+    <div class="ui container page-formulaire">
+        <h1 class="ui header">
+            <i class="shopping basket icon"></i>
+            <div class="content">
+                Mon panier
+                <div class="sub header">Vous choisirez le point et le créneau de retrait à l'étape suivante.</div>
+            </div>
+        </h1>
+
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="ui {{ type == 'success' ? 'positive' : 'warning' }} message">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div data-controller="panier" data-panier-jeton-value="{{ csrf_token('panier') }}">
+            <div class="ui placeholder segment" data-panier-target="vide" {% if lignes is not empty %}hidden{% endif %}>
+                <div class="ui icon header">
+                    <i class="shopping basket icon"></i>
+                    Votre panier est vide.
+                </div>
+                <a class="ui primary button" href="{{ path('app_products_index') }}">Voir les produits de la semaine</a>
+            </div>
+
+            {% if lignes is not empty %}
+                <div data-panier-target="contenu">
+                    <table class="ui unstackable table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th class="right aligned">Prix</th>
+                                <th class="center aligned">Quantité</th>
+                                <th class="right aligned">Sous-total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in lignes %}
+                                {% set produit = ligne.produit %}
+                                <tr data-panier-target="ligne" data-url-modifier="{{ path('app_panier_modifier', {id: produit.id}) }}">
+                                    <td>
+                                        <strong>{{ produit.name }}</strong>
+                                        {% if produit.idProducter %}
+                                            <div class="ui text grey">{{ produit.idProducter.firstName }} {{ produit.idProducter.lastName }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="right aligned">
+                                        {{ produit.price|number_format(2, ',', ' ') }} € / {{ produit.pricingType.value }}
+                                    </td>
+                                    <td class="center aligned">
+                                        <div class="ui mini input">
+                                            <input type="number" min="0" max="{{ produit.quantity }}" value="{{ ligne.quantite }}"
+                                                   aria-label="Quantité de {{ produit.name }}"
+                                                   data-action="change->panier#changer">
+                                        </div>
+                                        <div class="ui text grey" data-panier-target="info"></div>
+                                    </td>
+                                    <td class="right aligned" data-panier-target="sousTotal">
+                                        {{ ligne.sousTotal|number_format(2, ',', ' ') }} €
+                                    </td>
+                                    <td class="right aligned">
+                                        <form method="post" action="{{ path('app_panier_retirer', {id: produit.id}) }}" data-action="submit->panier#retirer">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+                                            <button class="ui basic icon button" type="submit" aria-label="Retirer {{ produit.name }}">
+                                                <i class="trash alternate outline icon"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="right aligned"><strong>Total</strong></th>
+                                <th class="right aligned"><strong data-panier-target="total">{{ total|number_format(2, ',', ' ') }} €</strong></th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="ui stackable two column grid">
+                        <div class="column">
+                            <a class="ui basic button" href="{{ path('app_products_index') }}">
+                                <i class="left arrow icon"></i> Continuer mes achats
+                            </a>
+                            <form method="post" action="{{ path('app_panier_vider') }}" class="en-ligne">
+                                <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+                                <button class="ui basic red button" type="submit">Vider le panier</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% include '_footer.html.twig' %}
+{% endblock %}

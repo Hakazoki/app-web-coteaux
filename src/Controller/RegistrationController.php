@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
+
 
 class RegistrationController extends AbstractController
 {
@@ -26,8 +26,10 @@ class RegistrationController extends AbstractController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
 
-            // encode the plain password
+           
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+           
+            $user->setRoles(['ROLE_CLIENT']);
 
             $entityManager->persist($user);
             $entityManager->flush();
@@ -38,6 +40,20 @@ class RegistrationController extends AbstractController
         }
 
         return $this->render('registration/register.html.twig', [
+            'registrationForm' => $form,
+        ]);
+    }
+
+    /**
+     * Formulaire d'inscription vide pour faire fonctionner la page d'inscription sous forme de modal.
+     */
+    public function formulaire(): Response
+    {
+        $form = $this->createForm(RegistrationFormType::class, new Users(), [
+            'action' => $this->generateUrl('app_register'),
+        ]);
+
+        return $this->render('registration/_form.html.twig', [
             'registrationForm' => $form,
         ]);
     }

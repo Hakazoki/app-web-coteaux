@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Coordinatrice{% endblock %}
+
+
+{% block body %}
+    {% include '_header.html.twig' %}
+
+    <div class="ui container" style="padding: 2em 0;">
+    <div class="ui grid">
+
+        {# sidebar #}
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'dashboard'} %}
+        </div>
+
+        {# contenu #}
+        <div class="twelve wide column">
+
+            <h1 class="ui header">
+                <i class="clipboard list icon"></i>
+                <div class="content">
+                    Espace Coordinatrice
+                    <div class="sub header"> Bienvenue {{ app.user ? app.user.firstName ~ ' ' ~ app.user.lastName : 'sur votre espace' }}</div>
+                </div>
+            </h1>
+
+            {# stats #}
+            <div class="ui four stackable cards">
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui blue statistic">
+                            <div class="value">{{ totalOrders }}</div>
+                            <div class="label">Commandes totales</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui teal statistic">
+                            <div class="value">—</div>
+                            <div class="label">En attente</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui green statistic">
+                            <div class="value">—</div>
+                            <div class="label">Retirées</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui card">
+                    <div class="content">
+                        <div class="ui red statistic">
+                            <div class="value">—</div>
+                            <div class="label">Non retirées</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# tableau commande #}
+            <h2 class="ui header">Commandes récentes</h2>
+
+            <table class="ui celled striped table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th class="center aligned">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recentOrders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.idUser.email }}</td>
+                            <td>
+                                <span class="ui grey label">—</span>
+                                {# quand le champ status existera :
+                                {% if order.status == 'retiree' %}
+                                    <span class="ui green label"><i class="check icon"></i> Retirée</span>
+                                {% elseif order.status == 'non_retiree' %}
+                                    <span class="ui red label"><i class="warning icon"></i> Non retirée</span>
+                                {% else %}
+                                    <span class="ui teal label"><i class="clock icon"></i> En attente</span>
+                                {% endif %}
+                                #}
+                            </td>
+                            <td class="center aligned">
+                                <button class="ui small green button">
+                                    <i class="check icon"></i> Marquer retirée
+                                </button>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="center aligned">
+                                <em>Aucune commande pour le moment.</em>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {# commande pas retiré #}
+            <div class="ui red segment">
+                <h2 class="ui header">
+                    <i class="exclamation triangle icon"></i>
+                    <div class="content">
+                        Commandes non retirées
+                        <div class="sub header">À traiter en priorité</div>
+                    </div>
+                </h2>
+                <p><em>Cette section affichera les commandes dont le créneau de retrait est dépassé.</em></p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}

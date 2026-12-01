@@ -1,19 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{# Page de secours : on y arrive si le formulaire de la modale revient avec des erreurs, ou sans JavaScript #}
+{% block title %}Créer un compte{% endblock %}
 
 {% block body %}
-    <h1>Register</h1>
+    <div class="ui text container page-formulaire">
+        <h1 class="ui header">
+            <i class="user plus icon"></i>
+            <div class="content">
+                Créer un compte
+            </div>
+        </h1>
 
-    {{ form_errors(registrationForm) }}
+        <div class="ui segment">
+            {{ include('registration/_form.html.twig') }}
+        </div>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
-
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
+        <p class="ui center aligned basic segment">
+            Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+        </p>
+    </div>
 {% endblock %}

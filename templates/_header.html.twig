@@ -1,11 +1,12 @@
+{% set locales = {'fr': 'Français', 'br': 'Breizh', 'gr': 'Gromli'} %}
 <div class="ui top sticky menu">
-  <a class="active item">
-    Home
+  <a href="{{ path('app_home') }}" class="active item">
+    {{ 'nav.home'|trans }}
   </a>
   <div class="ui menu">
     <div class="ui category search item">
       <div class="ui transparent icon input">
-        <input class="prompt" type="text" placeholder="Rechercher un produit">
+        <input class="prompt" type="text" placeholder="{{ 'nav.search'|trans }}">
         <i class="search link icon"></i>
       </div>
       <div class="results"></div>
@@ -13,15 +14,36 @@
   </div>
   <div class="right menu">
     <div class="ui dropdown item">
-      Choisir une langue <i class="dropdown icon"></i>
+      <i class="globe icon"></i>
+      {{ locales[app.request.locale]|default('Choisir une langue') }}
+      <i class="dropdown icon"></i>
       <div class="menu">
-        <a class="item">Français</a>
-        <a class="item">Breizh</a>
-        <a class="item">Gromli</a>
+        {% for code, label in locales %}
+          <a
+            class="item {{ code == app.request.locale ? 'active selected' }}"
+            href="{{ path('app_locale', {locale: code}) }}"
+          >{{ label }}</a>
+        {% endfor %}
       </div>
     </div>
-    <div class="item">
-      <div class="ui primary button">Sign Up</div>
-    </div>
+    <a class="item" href="{{ path('app_panier') }}">
+      <i class="shopping basket icon"></i> {{ 'nav.cart'|trans }}
+      <div class="ui teal circular mini label" id="compteur-panier" {% if panier.nombreArticles == 0 %}hidden{% endif %}>{{ panier.nombreArticles }}</div>
+    </a>
+    {% if app.user %}
+      <div class="item">
+        <i class="user icon"></i> {{ app.user.firstName|default(app.user.userIdentifier) }}
+      </div>
+      <a class="item" href="{{ path('app_logout') }}">{{ 'nav.logout'|trans }}</a>
+    {% else %}
+      <a class="item" href="{{ path('app_login') }}" data-modale="#modale-connexion">{{ 'nav.login'|trans }}</a>
+      <div class="item">
+        <a class="ui primary button" href="{{ path('app_register') }}" data-modale="#modale-inscription">{{ 'nav.signup'|trans }}</a>
+      </div>
+    {% endif %}
   </div>
 </div>
+
+{% if not app.user %}
+  {{ include('_modales_compte.html.twig') }}
+{% endif %}

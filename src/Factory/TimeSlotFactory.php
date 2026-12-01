@@ -2,15 +2,13 @@
 
 namespace App\Factory;
 
-use App\Entity\Role;
-use App\Repository\RoleRepository;
+use App\Entity\TimeSlot;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
-use Zenstruck\Foundry\Persistence\ProxyRepositoryDecorator;
 
 /**
- * @extends PersistentObjectFactory<Role>
+ * @extends PersistentObjectFactory<TimeSlot>
  */
-final class RoleFactory extends PersistentObjectFactory
+final class TimeSlotFactory extends PersistentObjectFactory
 {
     /**
      * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
@@ -24,7 +22,7 @@ final class RoleFactory extends PersistentObjectFactory
     #[\Override]
     public static function class(): string
     {
-        return Role::class;
+        return TimeSlot::class;
     }
 
     /**
@@ -36,7 +34,10 @@ final class RoleFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name' => self::faker()->RandomElement(['client', 'producteur', 'coordinateur']),
+            'capacity' => self::faker()->randomNumber(),
+            'endAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
+            'pickupPoint' => PickupPointFactory::random(),
+            'startAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
         ];
     }
 
@@ -47,7 +48,7 @@ final class RoleFactory extends PersistentObjectFactory
     protected function initialize(): static
     {
         return $this
-            // ->afterInstantiate(function(Role $role): void {})
+            // ->afterInstantiate(function(TimeSlot $timeSlot): void {})
         ;
     }
 }
