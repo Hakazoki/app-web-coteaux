@@ -39,7 +39,11 @@ class AppFixtures extends Fixture
                 ]);
             }
         }
-        $clients = UsersFactory::createMany(20);
+        //Client de démonstration avec des identifiants connus (README), il reçoit la première commande
+        $clients = [
+            UsersFactory::createOne(['email'=>'client@example.test','password'=>'client123','roles'=>['ROLE_USER'],'first_name'=>'Camille','last_name'=>'Dupont']),
+            ...UsersFactory::createMany(19),
+        ];
 
         //Création des endroits de réception et leurs créneaux
         $slots = [];

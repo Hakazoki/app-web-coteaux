@@ -8,7 +8,9 @@ use App\Entity\SubOrder;
 use App\Entity\TimeSlot;
 use App\Entity\Users;
 use App\Enum\Status;
+use App\Enum\StatusOrder;
 use App\Repository\ProductsRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -27,41 +29,75 @@ final class Panier
     /**
      * Transforme le panier en commande réservée sur un créneau. Le paiement se fait sur place.
      *
-     * @throws \DomainException si le panier est vide, le créneau indisponible ou un stock insuffisant
+     * Créneau et produits sont verrouillés puis relus en base : deux clients qui valident en même temps
+     * ne peuvent ni dépasser la capacité du créneau (RG2) ni le stock (RG1).
+     *
+     * @throws \DomainException si le panier est vide, le créneau indisponible ou un produit indisponible ou en rupture
      */
     public function valider(Users $client, TimeSlot $creneau): Order
     {
-        $lignes = $this->lignes();
-        if ([] === $lignes) {
+        $quantites = $this->quantites();
+        if ([] === $quantites) {
             throw new \DomainException('Votre panier est vide.');
         }
-        if ($creneau->isFull() || $creneau->getStartAt() <= new \DateTimeImmutable()) {
-            throw new \DomainException('Ce créneau n\'est plus disponible, choisissez-en un autre.');
-        }
+        ksort($quantites);                                   // toujours le même ordre de verrouillage : pas d'interblocage
 
-        $commande = (new Order())
-            ->setIdUser($client)
-            ->setPickupLocation($creneau->getPickupPoint()->getLocation())
-            ->setTotalPrice($this->total());
-        $creneau->addOrder($commande);
-        $this->em->persist($commande);
-
-        foreach ($lignes as ['produit' => $produit, 'quantite' => $quantite]) {
-            if ($quantite > (int) $produit->getQuantity()) {
-                throw new \DomainException(sprintf('Stock insuffisant pour « %s ».', $produit->getName()));
+        $connexion = $this->em->getConnection();
+        $connexion->beginTransaction();
+        try {
+            $this->em->lock($creneau, LockMode::PESSIMISTIC_WRITE);
+            $reservees = (int) $this->em->createQuery('SELECT COUNT(o.id) FROM App\Entity\Order o WHERE o.time_slot = :creneau AND o.status <> :annulee')
+                ->setParameter('creneau', $creneau)
+                ->setParameter('annulee', StatusOrder::CANCELED)
+                ->getSingleScalarResult();
+            if ($reservees >= $creneau->getCapacity() || $creneau->getStartAt() <= new \DateTimeImmutable()) {
+                throw new \DomainException('Ce créneau n\'est plus disponible, choisissez-en un autre.');
             }
-            $produit->setQuantity((int) $produit->getQuantity() - $quantite);
 
-            $ligne = (new SubOrder())
-                ->setIdProducts($produit)
-                ->setQuantity($quantite)
-                ->setPrice((float) $produit->getPrice())
-                ->setProducterTimeSlot(\DateTime::createFromImmutable($creneau->getStartAt()));
-            $commande->addSubOrder($ligne);
-            $this->em->persist($ligne);
+            $lignes = [];
+            foreach ($quantites as $id => $quantite) {
+                $produit = $this->produits->find($id)
+                    ?? throw new \DomainException('Un produit de votre panier n\'existe plus.');
+                $this->em->refresh($produit, LockMode::PESSIMISTIC_WRITE);
+
+                if (Status::DISPO !== $produit->getStatus()) {
+                    throw new \DomainException(sprintf('« %s » n\'est plus disponible.', $produit->getName()));
+                }
+                if ($quantite > (int) $produit->getQuantity()) {
+                    throw new \DomainException(sprintf('Stock insuffisant pour « %s » : il en reste %d.', $produit->getName(), $produit->getQuantity()));
+                }
+                $lignes[] = [$produit, $quantite];
+            }
+
+            $commande = (new Order())
+                ->setIdUser($client)
+                ->setPickupLocation($creneau->getPickupPoint()->getLocation());
+            $creneau->addOrder($commande);
+            $this->em->persist($commande);
+
+            $total = 0.0;
+            foreach ($lignes as [$produit, $quantite]) {
+                $produit->setQuantity((int) $produit->getQuantity() - $quantite);
+                $prixLigne = round($quantite * (float) $produit->getPrice(), 2);
+                $total += $prixLigne;
+
+                $ligne = (new SubOrder())
+                    ->setIdProducts($produit)
+                    ->setQuantity($quantite)
+                    ->setPrice($prixLigne)
+                    ->setProducterTimeSlot(\DateTime::createFromImmutable($creneau->getStartAt()));
+                $commande->addSubOrder($ligne);
+                $this->em->persist($ligne);
+            }
+            $commande->setTotalPrice(round($total, 2));
+
+            $this->em->flush();
+            $connexion->commit();
+        } catch (\Throwable $e) {
+            $connexion->rollBack();
+            throw $e;
         }
 
-        $this->em->flush();
         $this->vider();
 
         return $commande;

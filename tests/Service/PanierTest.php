@@ -6,6 +6,7 @@ use App\Entity\Products;
 use App\Enum\Status;
 use App\Repository\ProductsRepository;
 use App\Service\Panier;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -36,7 +37,7 @@ final class PanierTest extends TestCase
         $pile = new RequestStack();
         $pile->push($requete);
 
-        $this->panier = new Panier($pile, $repository);
+        $this->panier = new Panier($pile, $repository, $this->createStub(EntityManagerInterface::class));
     }
 
     public function testAjoutCumuleQuantites(): void

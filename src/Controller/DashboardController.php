@@ -6,8 +6,10 @@ use App\Entity\Order;
 use App\Entity\SubOrder;
 use App\Entity\Users;
 use App\Enum\StatusOrder;
+use App\Exception\TransitionImpossible;
 use App\Repository\OrderRepository;
-use App\Repository\SubOrderRepository;
+use App\Service\CycleCommande;
+use App\Service\ListePreparation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +29,7 @@ final class DashboardController extends AbstractController
 
     #[Route('/dashboard', name: 'app_producter_dashboard')]
     #[IsGranted('ROLE_PRODUCTER')]
-    public function index(SubOrderRepository $subOrderRepository): Response
+    public function index(ListePreparation $listePreparation): Response
     {
         /** @var Users $user */
         $user = $this->getUser();
@@ -49,15 +51,7 @@ final class DashboardController extends AbstractController
             }
         }
 
-        $orderLines = $subOrderRepository->createQueryBuilder('so')
-            ->join('so.Id_Products', 'p')
-            ->where('p.Id_Producter = :producter')
-            ->andWhere('so.status = :pending')
-            ->setParameter('producter', $producter)
-            ->setParameter('pending', StatusOrder::PENDING)
-            ->orderBy('so.id', 'DESC')
-            ->getQuery()
-            ->getResult();
+        $orderLines = $listePreparation->pour($producter);
 
         return $this->render('dashboard/dashboard.html.twig', [
             'producter'     => $producter,
@@ -71,7 +65,7 @@ final class DashboardController extends AbstractController
 
     #[Route('/dashboard/order-lines/{id}/prepare', name: 'app_producter_order_line_prepare', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_PRODUCTER')]
-    public function prepareLine(SubOrder $subOrder, Request $request, EntityManagerInterface $em): Response
+    public function prepareLine(SubOrder $subOrder, Request $request, CycleCommande $cycle, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('prepare'.$subOrder->getId(), $request->getPayload()->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton de sécurité invalide, rechargez la page.');
@@ -83,10 +77,15 @@ final class DashboardController extends AbstractController
             throw $this->createAccessDeniedException('Cette ligne de commande ne vous concerne pas.');
         }
 
-        $subOrder->setStatus(StatusOrder::PREPARE); // 'en préparation'
-        $em->flush();
-
-        $this->addFlash('success', 'Ligne de commande marquée comme préparée.');
+        try {
+            $cycle->marquerLignePrete($subOrder);
+            $em->flush();
+            $this->addFlash('success', StatusOrder::READY === $subOrder->getIdOrder()->getStatus()
+                ? sprintf('Ligne préparée : la commande #%d est maintenant prête.', $subOrder->getIdOrder()->getId())
+                : 'Ligne de commande marquée comme préparée.');
+        } catch (TransitionImpossible $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
 
         return $this->redirectToRoute('app_producter_dashboard');
     }
@@ -140,16 +139,19 @@ final class DashboardController extends AbstractController
 
     #[Route('/admin/orders/{id}/pickup', name: 'app_admin_order_pickup', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_COORDINATOR')]
-    public function orderPickup(Order $order, Request $request, EntityManagerInterface $em): Response
+    public function orderPickup(Order $order, Request $request, CycleCommande $cycle, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('pickup'.$order->getId(), $request->getPayload()->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton de sécurité invalide, rechargez la page.');
         }
 
-        $order->setStatus(StatusOrder::FINISHED); // 'retiré'
-        $em->flush();
-
-        $this->addFlash('success', "Commande #{$order->getId()} marquée comme retirée.");
+        try {
+            $cycle->enregistrerRetrait($order);
+            $em->flush();
+            $this->addFlash('success', "Commande #{$order->getId()} marquée comme retirée.");
+        } catch (TransitionImpossible $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
 
         return $this->redirectToRoute('app_admin_dashboard');
     }

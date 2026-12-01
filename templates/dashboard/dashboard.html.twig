@@ -16,6 +16,8 @@
         </div>
     </h1>
 
+    {% include '_flashes.html.twig' %}
+
     {# stats stock #}
     <div class="ui three stackable cards">
         <div class="ui card">
@@ -82,14 +84,16 @@
                     <td>
                         {% if line.status.name == 'PENDING' %}
                             <span class="ui orange label"><i class="clock icon"></i> À préparer</span>
-                        {% elseif line.status.name == 'PREPARED' %}
-                            <span class="ui green label"><i class="check icon"></i> Préparée</span>
+                        {% elseif line.status.name == 'PREPARE' %}
+                            <span class="ui teal label"><i class="fire icon"></i> En préparation</span>
+                        {% elseif line.status.name == 'READY' %}
+                            <span class="ui green label"><i class="check icon"></i> Prête</span>
                         {% else %}
-                            <span class="ui grey label">{{ line.status.name }}</span>
+                            <span class="ui grey label">{{ line.status.value }}</span>
                         {% endif %}
                     </td>
                     <td class="center aligned">
-                        {% if line.status.name == 'PENDING' %}
+                        {% if line.status.name in ['PENDING', 'PREPARE'] %}
                             <form method="post"
                                   action="{{ path('app_producter_order_line_prepare', {id: line.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('prepare' ~ line.id) }}">

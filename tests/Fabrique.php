@@ -26,7 +26,7 @@ final class Fabrique
     {
     }
 
-    public function utilisateur(array $roles = ['ROLE_CLIENT'], ?Producter $producteur = null): Users
+    public function utilisateur(array $roles = ['ROLE_USER'], ?Producter $producteur = null): Users
     {
         $u = (new Users())
             ->setEmail(sprintf('test%d@exemple.test', ++$this->n)) //incrément pour assurer des email unique au sein d'un test.

@@ -42,9 +42,11 @@ docker compose exec php bin/console doctrine:fixtures:load
 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
-| Coordinatrice | _à compléter avec les fixtures_ | |
-| Producteur | _à compléter avec les fixtures_ | |
-| Client | _à compléter avec les fixtures_ | |
+| Coordinatrice | `coord@example.test` | `coord123` |
+| Producteur (fromager) | `producter@example.test` | `producter123` |
+| Client | `client@example.test` | `client123` |
+
+Chaque producteur a son compte, avec le même mot de passe `producter123` : `wine@`, `chicken@`, `juice@`, `honey@`, `bread@`, `vegetable@` et `herb@example.test`. Les autres clients ont des adresses générées et le mot de passe `password123`.
 
 ## **Commandes pratiques**
 
@@ -72,7 +74,7 @@ docker compose exec php bin/phpunit --testdox
 
 | Rôle | Ce qu'il fait |
 |---|---|
-| Client (`ROLE_CLIENT`) | Consulte les produits, compose son panier, choisit un point et un créneau de retrait, suit ses commandes |
+| Client (`ROLE_USER`) | Consulte les produits, compose son panier, choisit un point et un créneau de retrait, suit ses commandes |
 | Producteur (`ROLE_PRODUCTER`) | Gère ses produits et ses stocks, voit uniquement ses lignes de commande et les marque comme préparées, exporte sa liste de préparation en CSV |
 | Coordinatrice (`ROLE_COORDINATOR`) | Gère les points de retrait et les créneaux, suit toutes les commandes, enregistre les retraits |
 

@@ -37,7 +37,7 @@ final class PreparationControllerTest extends WebTestCase
 
     public function testExportRefuseAUnClient(): void
     {
-        $client = $this->fabrique->utilisateur(['ROLE_CLIENT']);
+        $client = $this->fabrique->utilisateur(['ROLE_USER']);
         $this->fabrique->enregistrer();
         $this->client->loginUser($this->em->find($client::class, $client->getId()));
 

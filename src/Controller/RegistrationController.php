@@ -29,7 +29,7 @@ class RegistrationController extends AbstractController
            
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
            
-            $user->setRoles(['ROLE_CLIENT']);
+            $user->setRoles(['ROLE_USER']);
 
             $entityManager->persist($user);
             $entityManager->flush();

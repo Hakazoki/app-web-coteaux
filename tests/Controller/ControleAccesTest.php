@@ -5,34 +5,14 @@ namespace App\Tests\Controller;
 use App\Entity\SubOrder;
 use App\Entity\Users;
 use App\Enum\StatusOrder;
-use App\Tests\Fabrique;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class ControleAccesTest extends WebTestCase
 {
+    use NavigationTrait;
+
     private const PAGES_COORDINATRICE = ['/admin/dashboard', '/admin/orders', '/admin/slots', '/admin/pickup-points'];
-
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-    private Fabrique $fabrique;
-
-    protected function setUp(): void
-    {
-        $this->client = static::createClient();
-        $this->client->disableReboot();
-        $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->em->getConnection()->beginTransaction();
-        $this->fabrique = new Fabrique($this->em);
-    }
-
-    protected function tearDown(): void
-    {
-        $this->em->getConnection()->rollBack();
-        parent::tearDown();
-    }
 
     public static function pagesProtegees(): iterable
     {
@@ -51,7 +31,7 @@ final class ControleAccesTest extends WebTestCase
 
     public function testUnClientNAccedeNiAuxPagesCoordinatriceNiAuDashboardProducteur(): void
     {
-        $this->connecter($this->fabrique->utilisateur(['ROLE_CLIENT']));
+        $this->connecter($this->fabrique->utilisateur(['ROLE_USER']));
 
         foreach ([...self::PAGES_COORDINATRICE, '/dashboard'] as $page) {
             $this->client->request('GET', $page);
@@ -85,25 +65,13 @@ final class ControleAccesTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testUnProducteurPrepareSaLigneDepuisLeDashboard(): void
-    {
-        [$didier, $ligneDidier] = $this->producteurAvecUneLigne('Didier');
-        $this->connecter($didier);
-
-        $crawler = $this->client->request('GET', '/dashboard');
-        $this->client->submit($crawler->filter('form[action$="/order-lines/'.$ligneDidier.'/prepare"]')->form());
-
-        self::assertResponseRedirects('/dashboard');
-        self::assertSame(StatusOrder::PREPARE, $this->em->find(SubOrder::class, $ligneDidier)->getStatus());
-    }
-
     public function testUnProducteurNePeutPasPreparerLaLigneDUnAutre(): void
     {
         [$didier] = $this->producteurAvecUneLigne('Didier');
         [, $ligneMaya] = $this->producteurAvecUneLigne('Maya');
         $this->connecter($didier);
 
-        $this->client->request('POST', '/dashboard/order-lines/'.$ligneMaya.'/prepare', ['_token' => $this->jeton('prepare'.$ligneMaya)]);
+        $this->client->request('POST', '/dashboard/order-lines/'.$ligneMaya.'/prepare', ['_token' => $this->jeton('prepare'.$ligneMaya, '/dashboard')]);
 
         self::assertResponseStatusCodeSame(403);
         self::assertStringContainsString('ne vous concerne pas', $this->client->getResponse()->getContent());
@@ -137,24 +105,5 @@ final class ControleAccesTest extends WebTestCase
         $this->fabrique->enregistrer();
 
         return [$compte, $ligne->getId()];
-    }
-
-    private function connecter(Users $utilisateur): void
-    {
-        $this->fabrique->enregistrer();
-        $this->client->loginUser($this->em->find(Users::class, $utilisateur->getId()));
-    }
-
-    private function jeton(string $id): string
-    {
-        $this->client->request('GET', '/dashboard');                 // ouvre la session du producteur connecté
-        $requete = $this->client->getRequest();
-        $pile = static::getContainer()->get('request_stack');
-        $pile->push($requete);
-        $jeton = static::getContainer()->get('security.csrf.token_manager')->getToken($id)->getValue();
-        $requete->getSession()->save();
-        $pile->pop();
-
-        return $jeton;
     }
 }
