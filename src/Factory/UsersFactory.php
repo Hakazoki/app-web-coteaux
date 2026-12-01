@@ -35,11 +35,11 @@ final class UsersFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'email' => self::faker()->email(),
+            'email' => self::faker()->unique()->safeEmail(),
             'first_name' => self::faker()->firstName(),
             'last_name' => self::faker()->lastName(),
-            'password' => self::faker()->password(8,20),
-            'roles' => [],
+            'password' => 'password123',
+            'roles' => ['ROLE_USER'],
         ];
     }
 
