@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 
 /**
  * Validation du panier par HTTP : les règles s'appliquent aussi aux requêtes envoyées sans passer par le formulaire.
@@ -30,6 +31,12 @@ final class ValidationPanierControllerTest extends WebTestCase
         $this->client->request('POST', '/panier/valider', ['_token' => $jeton, 'point' => $point->getId(), 'creneau' => $creneau->getId()]);
 
         self::assertResponseRedirects('/panier');
+        $messages = static::getContainer()->get('messenger.transport.async')->getSent();
+        self::assertCount(1, $messages);
+        $message = $messages[0]->getMessage();
+        self::assertInstanceOf(SendEmailMessage::class, $message);
+        self::assertSame($client->getEmail(), $message->getMessage()->getTo()[0]->getAddress());
+        self::assertSame('panier/confirmation.html.twig', $message->getMessage()->getHtmlTemplate());
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'est réservé');
         self::assertSame(6, (int) $this->em->getConnection()->fetchOne('SELECT quantity FROM products WHERE id = ?', [$produit->getId()]));

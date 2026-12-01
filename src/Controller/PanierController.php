@@ -7,6 +7,7 @@ use App\Entity\Products;
 use App\Entity\Users;
 use App\Repository\PickupPointRepository;
 use App\Repository\TimeSlotRepository;
+use App\Service\ConfirmationCommande;
 use App\Service\Panier;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,8 +21,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/panier')]
 final class PanierController extends AbstractController
 {
-    public function __construct(private readonly Panier $panier)
-    {
+    public function __construct(
+        private readonly Panier $panier,
+        private readonly ConfirmationCommande $confirmationCommande,
+    ) {
     }
 
     #[Route(name: 'app_panier', methods: ['GET'])]
@@ -49,12 +52,14 @@ final class PanierController extends AbstractController
         }
 
         try {
-            $this->panier->valider($client, $creneau);
+            $commande = $this->panier->valider($client, $creneau);
         } catch (\DomainException $e) {
             $this->addFlash('warning', $e->getMessage());
 
             return $this->redirectToRoute('app_panier');
         }
+
+        $this->confirmationCommande->envoyer($commande);
 
         $this->addFlash('commande', sprintf('Votre créneau du %s au point de retrait « %s » est réservé.',
             $creneau->getStartAt()->format('d/m/Y à H\hi'), $creneau->getPickupPoint()->getName()));

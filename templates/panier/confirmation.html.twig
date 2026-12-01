@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<body>
+    <h1>Votre commande est confirmée</h1>
+
+    <p>Bonjour {{ commande.idUser.firstName }},</p>
+    <p>Nous avons bien enregistré votre commande #{{ commande.id }}.</p>
+
+    <h2>Retrait</h2>
+    <p>
+        {{ commande.timeSlot.pickupPoint.name }}<br>
+        {% if commande.timeSlot.pickupPoint.address %}
+            {{ commande.timeSlot.pickupPoint.address }}<br>
+        {% endif %}
+        Le {{ commande.timeSlot.startAt|date('d/m/Y') }} de {{ commande.timeSlot.startAt|date('H:i') }} à {{ commande.timeSlot.endAt|date('H:i') }}
+    </p>
+
+    <h2>Récapitulatif</h2>
+    <table cellpadding="8" style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th align="left">Produit</th>
+                <th align="right">Quantité</th>
+                <th align="right">Prix</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in commande.subOrders %}
+                <tr>
+                    <td>{{ ligne.idProducts.name }}</td>
+                    <td align="right">{{ ligne.quantity }}</td>
+                    <td align="right">{{ ligne.price|number_format(2, ',', ' ') }} €</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2" align="left">Total à régler sur place</th>
+                <th align="right">{{ commande.totalPrice|number_format(2, ',', ' ') }} €</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p>Merci pour votre commande.</p>
+</body>
+</html>
