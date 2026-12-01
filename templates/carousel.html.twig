@@ -1,19 +1,20 @@
-<div class="slidercarousel" style="--width: 270px; --height: 270px; --quantity: 3;">
-  <div class="listcarousel">
-    <div class="itemcarousel" style="--position: 1">
-      <div class="cardcarousel cardcarousel--image">
-        <img src="{{ asset('images/rat1.jpg') }}" alt="Rat">
-      </div>
+{% if carouselProducts is not empty %}
+    <div class="slidercarousel" style="--width: 270px; --height: 270px; --quantity: {{ carouselProducts|length }};">
+        <div class="listcarousel">
+            {% for product in carouselProducts %}
+                <div class="itemcarousel" style="--position: {{ loop.index }}">
+                    <div class="cardcarousel cardcarousel--image">
+                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
     </div>
-    <div class="itemcarousel" style="--position: 2">
-      <div class="cardcarousel cardcarousel--image">
-        <img src="{{ asset('images/rat2.jpg') }}" alt="Rat2">
-      </div>
+{% else %}
+    <div class="ui placeholder segment">
+        <div class="ui icon header">
+            <i class="image outline icon"></i>
+            Aucune photo de produit disponible
+        </div>
     </div>
-    <div class="itemcarousel" style="--position: 3">
-      <div class="cardcarousel cardcarousel--image">
-        <img src="{{ asset('images/capy1.jpg') }}" alt="Capy">
-      </div>
-    </div>
-  </div>
-</div>
+{% endif %}
