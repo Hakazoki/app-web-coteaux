@@ -1,4 +1,5 @@
 import './stimulus_bootstrap.js';
+import './chatbot.js';
 /*
  * Welcome to your app's main JavaScript file!
  *

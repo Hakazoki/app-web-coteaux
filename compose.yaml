@@ -55,6 +55,18 @@ services:
       # - ./docker/db/data:/var/lib/postgresql/data:rw
 ###< doctrine/doctrine-bundle ###
 
+  # Chatbot : modèle IA
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    restart: unless-stopped
+    volumes:
+      - ./models:/models
+    command: >
+      -m /models/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf
+      --host 0.0.0.0 --port 8080 -c 4096
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   caddy_data:
   caddy_config:
