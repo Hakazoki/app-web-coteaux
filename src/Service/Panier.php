@@ -2,9 +2,14 @@
 
 namespace App\Service;
 
+use App\Entity\Order;
 use App\Entity\Products;
+use App\Entity\SubOrder;
+use App\Entity\TimeSlot;
+use App\Entity\Users;
 use App\Enum\Status;
 use App\Repository\ProductsRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
@@ -15,7 +20,51 @@ final class Panier
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ProductsRepository $produits,
+        private readonly EntityManagerInterface $em,
     ) {
+    }
+
+    /**
+     * Transforme le panier en commande réservée sur un créneau. Le paiement se fait sur place.
+     *
+     * @throws \DomainException si le panier est vide, le créneau indisponible ou un stock insuffisant
+     */
+    public function valider(Users $client, TimeSlot $creneau): Order
+    {
+        $lignes = $this->lignes();
+        if ([] === $lignes) {
+            throw new \DomainException('Votre panier est vide.');
+        }
+        if ($creneau->isFull() || $creneau->getStartAt() <= new \DateTimeImmutable()) {
+            throw new \DomainException('Ce créneau n\'est plus disponible, choisissez-en un autre.');
+        }
+
+        $commande = (new Order())
+            ->setIdUser($client)
+            ->setPickupLocation($creneau->getPickupPoint()->getLocation())
+            ->setTotalPrice($this->total());
+        $creneau->addOrder($commande);
+        $this->em->persist($commande);
+
+        foreach ($lignes as ['produit' => $produit, 'quantite' => $quantite]) {
+            if ($quantite > (int) $produit->getQuantity()) {
+                throw new \DomainException(sprintf('Stock insuffisant pour « %s ».', $produit->getName()));
+            }
+            $produit->setQuantity((int) $produit->getQuantity() - $quantite);
+
+            $ligne = (new SubOrder())
+                ->setIdProducts($produit)
+                ->setQuantity($quantite)
+                ->setPrice((float) $produit->getPrice())
+                ->setProducterTimeSlot(\DateTime::createFromImmutable($creneau->getStartAt()));
+            $commande->addSubOrder($ligne);
+            $this->em->persist($ligne);
+        }
+
+        $this->em->flush();
+        $this->vider();
+
+        return $commande;
     }
 
     public function ajouter(Products $produit, int $quantite = 1): int

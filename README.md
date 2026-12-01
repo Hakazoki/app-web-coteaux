@@ -107,3 +107,16 @@ Les photos d'illustration viennent d'[Unsplash](https://unsplash.com) (licence U
 | `assets/images/producteurs/romain.jpg` | [Rangées d'arbres dans un champ](https://unsplash.com/fr/photos/rangees-darbres-dans-un-champ-V1-eP3IQ8cI), par Matthew Mclaughlin |
 | `assets/images/producteurs/laura.jpg` | [Mur de briques brunes avec feu](https://unsplash.com/fr/photos/mur-de-briques-brunes-avec-feu-c8bNzKI1PfU), par Wendell Shinn |
 | `assets/images/producteurs/rodolphe.jpg` | [Étal de fromages au marché en plein air](https://unsplash.com/fr/photos/etal-de-fromages-au-marche-en-plein-air-WmDKTlmk5U8), par Jem S |
+
+## Modèle du chatbot
+
+Le modèle n'est pas dans le dépôt, il faut le télécharger ici :
+https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf
+
+Créer un dossier `models` à la racine du projet et mettre le fichier `DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf` dedans, sans le renommer.
+
+Puis lancer le modèle :
+
+```bash
+docker compose up -d llm
+```

@@ -4,6 +4,9 @@ namespace App\Controller;
 
 use App\Dto\QuantitePanier;
 use App\Entity\Products;
+use App\Entity\Users;
+use App\Repository\PickupPointRepository;
+use App\Repository\TimeSlotRepository;
 use App\Service\Panier;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -11,6 +14,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/panier')]
 final class PanierController extends AbstractController
@@ -20,12 +25,41 @@ final class PanierController extends AbstractController
     }
 
     #[Route(name: 'app_panier', methods: ['GET'])]
-    public function index(): Response
+    public function index(PickupPointRepository $points, TimeSlotRepository $creneaux): Response
     {
         return $this->render('panier/index.html.twig', [
             'lignes' => $this->panier->lignes(),
             'total' => $this->panier->total(),
+            'points' => $points->findBy([], ['name' => 'ASC']),
+            'creneaux' => $creneaux->findAvailable(),
         ]);
+    }
+
+    #[Route('/valider', name: 'app_panier_valider', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function valider(Request $request, TimeSlotRepository $creneaux, #[CurrentUser] Users $client): Response
+    {
+        $this->verifierJeton($request);
+
+        $creneau = $creneaux->find($request->request->getInt('creneau'));
+        if (null === $creneau || $creneau->getPickupPoint()?->getId() !== $request->request->getInt('point')) {
+            $this->addFlash('warning', 'Choisissez un lieu de retrait et un créneau.');
+
+            return $this->redirectToRoute('app_panier');
+        }
+
+        try {
+            $this->panier->valider($client, $creneau);
+        } catch (\DomainException $e) {
+            $this->addFlash('warning', $e->getMessage());
+
+            return $this->redirectToRoute('app_panier');
+        }
+
+        $this->addFlash('commande', sprintf('Votre créneau du %s au point de retrait « %s » est réservé.',
+            $creneau->getStartAt()->format('d/m/Y à H\hi'), $creneau->getPickupPoint()->getName()));
+
+        return $this->redirectToRoute('app_panier');
     }
 
     #[Route('/ajouter/{id}', name: 'app_panier_ajouter', methods: ['POST'])]

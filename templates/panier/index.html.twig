@@ -5,7 +5,7 @@
 {% block body %}
     {% include '_header.html.twig' %}
 
-    <div class="ui container page-formulaire">
+    <div class="ui container page-formulaire page-panier">
         <h1 class="ui header">
             <i class="shopping basket icon"></i>
             <div class="content">
@@ -14,6 +14,7 @@
             </div>
         </h1>
 
+        {% set confirmations = app.flashes('commande') %}
         {% for type, messages in app.flashes %}
             {% for message in messages %}
                 <div class="ui {{ type == 'success' ? 'positive' : 'warning' }} message">{{ message }}</div>
@@ -98,8 +99,88 @@
                     </div>
                 </div>
             {% endif %}
+
+            <div class="ui basic right aligned segment">
+                <button class="ui primary large button" type="button"
+                        data-modale="{{ app.user ? '#modale-validation' : '#modale-connexion' }}">
+                    <i class="check icon"></i> Valider mon panier
+                </button>
+            </div>
         </div>
     </div>
+
+    {% if app.user %}
+        <div class="ui tiny modal" id="modale-validation">
+            <i class="close icon"></i>
+            <div class="header">
+                <i class="calendar check outline icon"></i> Retrait de ma commande
+            </div>
+            <div class="content">
+                <form class="ui form" method="post" action="{{ path('app_panier_valider') }}" id="formulaire-validation">
+                    <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+
+                    <div class="required field">
+                        <label for="choix-point">Lieu de retrait</label>
+                        <select id="choix-point" name="point" required>
+                            <option value="">Choisissez un lieu</option>
+                            {% for point in points %}
+                                <option value="{{ point.id }}">
+                                    {{ point.name }}{% if point.address %} ({{ point.address }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="required field">
+                        <label for="choix-creneau">Créneau</label>
+                        <select id="choix-creneau" name="creneau" required disabled>
+                            <option value="">Choisissez d'abord un lieu</option>
+                            {% for creneau in creneaux %}
+                                <option value="{{ creneau.id }}" data-point="{{ creneau.pickupPoint.id }}" hidden disabled>
+                                    {{ creneau.startAt|date('d/m/Y H:i') }} – {{ creneau.endAt|date('H:i') }}
+                                    ({{ creneau.remainingPlaces }} place{{ creneau.remainingPlaces > 1 ? 's' }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="ui info message">
+                        <i class="euro sign icon"></i>
+                        Total à régler sur place : <strong>{{ total|number_format(2, ',', ' ') }} €</strong>
+                    </div>
+                </form>
+            </div>
+            <div class="actions">
+                <button class="ui basic cancel button" type="button">Annuler</button>
+                <button class="ui primary button" type="submit" form="formulaire-validation">
+                    <i class="check icon"></i> Valider
+                </button>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if confirmations is not empty %}
+        <div class="ui tiny modal" id="modale-confirmation">
+            <div class="header">
+                <i class="green check circle icon"></i> Commande validée
+            </div>
+            <div class="content">
+                {% for message in confirmations %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+                <div class="ui positive message">
+                    <i class="handshake outline icon"></i>
+                    Le paiement se fera sur place (pour éviter les taxes (votez bien en 2027)).
+                </div>
+            </div>
+            <div class="actions">
+                <button class="ui primary approve button" type="button">Compris</button>
+            </div>
+        </div>
+        <script>
+            $('#modale-confirmation').modal('show');
+        </script>
+    {% endif %}
 
     {% include '_footer.html.twig' %}
 {% endblock %}

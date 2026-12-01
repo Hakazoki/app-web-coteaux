@@ -204,6 +204,17 @@ body {
 
 /* FIN PAGE D'ACCUEIL */
 
+/* PAGE PANIER : le contenu prend la hauteur libre pour que le footer reste en bas de l'écran */
+body:has(.page-panier) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page-panier {
+    flex: 1 0 auto;
+}
+
 .en-ligne {
     display: inline;
 }
