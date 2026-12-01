@@ -15,3 +15,158 @@ footer:
     cgv: Conditions générales de vente
     mention: Mentions légales
     tagline: Des produits locaux, faits avec amour.
+
+home:
+    subtitle: Les produits de huit fermes du coin, prêts à être dégustés.
+    see_products: Voir les produits
+    on_stalls: Sur les étals en ce moment
+    local_title: Cultivé à moins de 20 km
+    local_text: Nos huit producteurs travaillent tous dans un rayon de 20 km. Vos carottes ont fait moins de route que vous pour venir au marché.
+    harvest_title: Récolté pour vous, avec tendresse
+    harvest_text: Nos producteurs font tout leur possible pour ne pas choquer les courges et les manipulent avec un savoir-faire d'exception.
+    greenhouse_alt: Un de nos maraîchers dans sa serre
+    meet_producers: Rencontrer les producteurs
+    quote_honey: "« Le miel, c'est simple : les abeilles font tout, et moi j'encaisse. »"
+    quote_honey_by: — notre apicultrice, en toute modestie
+    quote_gromli: "« Je braque toujours des banques. Mais depuis que je connais le Panier des Coteaux, tout le butin finance l'agriculture locale. »"
+    quote_gromli_role: ", ennemi public n° 1 et client fidèle"
+    how_title: Comment ça marche ?
+    how_text: Vous composez votre panier en ligne, vous choisissez un créneau, puis vous passez le chercher au marché le samedi matin ou à la grange, deux soirs par semaine.
+    create_account: Créer un compte
+    methods: Nos méthodes
+    seasonal_title: De succulents produits de saison
+    seasonal_before: Contrairement
+    seasonal_struck: au Grand Buffet
+    seasonal_after: à d'autres, nous ne proposons que des produits bien mûrs et goûteux, choisis un par un par nos producteurs.
+
+producers:
+    title: Nos producteurs
+    intro: Tout nos producteurs proposent des produits locaux et fais avec amour.
+    more: Plus d'informations
+    role:
+        maraicher: Maraîcher
+        fromager: Fromager
+        boulangere: Boulangère
+        apicultrice: Apicultrice
+        volaille: Eleveur de volaille
+        jusdepomme: Jus de pomme
+        vigneron: Vigneron
+        plante: Plantes aromatiques
+    modal:
+        maraicher: Maraîcher
+        fromager: Fromager
+        boulangere: Boulangère
+        apicultrice: Apicultrice
+        volaille: Eleveur de volaille
+        jusdepomme: Producteur de jus de pomme
+        vigneron: Vigneron
+        plante: Cueilleur de plante aromatique
+
+products:
+    title: Nos produits
+    subtitle: Les produits de nos producteurs locaux.
+    empty: Aucun produit pour le moment.
+    available: Disponible
+    out_of_stock: Rupture de stock
+    per_kg: kg
+    per_unit: unité
+    by: Par
+    back: Retour aux produits
+    delay_one: "Délai : %count% jour"
+    delay_many: "Délai : %count% jours"
+    in_stock: "En stock : %count%"
+    unavailable: Ce produit n'est plus disponible pour le moment.
+    add_to_cart: Ajouter au panier
+    quantity: Quantité
+    edit: Modifier
+    delete: Supprimer
+    delete_confirm: Supprimer ce produit ?
+    new_title: Nouveau produit
+    new_subtitle: Entrez les informations de votre produit.
+    create: Créer le produit
+    edit_title: Modifier le produit
+    update: Mettre à jour
+    save: Enregistrer
+    cancel: Annuler
+    form:
+        product: Le produit
+        name: Nom du produit
+        name_placeholder: "Ex. : tomates cœur de bœuf"
+        producer: Producteur
+        description: Description
+        description_placeholder: "Informations complémentaires du produit : variété, conservation, conseils…"
+        image: Image
+        image_placeholder: Adresse de l'image
+        price_stock: Prix et stock
+        price: Prix
+        sold_by: Vendu au
+        sold_by_placeholder: "kg, pièce, botte…"
+        stock: Stock disponible
+        availability: Disponibilité
+        status: Statut
+        status_placeholder: "Ex. : disponible"
+        delay: Délai de préparation
+
+cart:
+    title: Mon panier
+    subtitle: Vous choisirez le point et le créneau de retrait à l'étape suivante.
+    empty: Votre panier est vide.
+    see_products: Voir les produits de la semaine
+    product: Produit
+    price: Prix
+    quantity: Quantité
+    quantity_of: Quantité de %name%
+    subtotal: Sous-total
+    total: Total
+    remove: Retirer %name%
+    continue: Continuer mes achats
+    clear: Vider le panier
+    validate: Valider mon panier
+    pickup_title: Retrait de ma commande
+    pickup_place: Lieu de retrait
+    choose_place: Choisissez un lieu
+    slot: Créneau
+    choose_place_first: Choisissez d'abord un lieu
+    place_one: "%count% place"
+    place_many: "%count% places"
+    to_pay: "Total à régler sur place :"
+    cancel: Annuler
+    confirm: Valider
+    ordered: Commande validée
+    payment_note: Le paiement se fera sur place (pour éviter les taxes (votez bien en 2027)).
+    understood: Compris
+    only_stock: "Seulement %count% en stock"
+    mail:
+        title: Votre commande est confirmée
+        hello: Bonjour %name%,
+        registered: Nous avons bien enregistré votre commande #%id%.
+        pickup: Retrait
+        pickup_slot: Le %date% de %start% à %end%
+        summary: Récapitulatif
+        product: Produit
+        quantity: Quantité
+        price: Prix
+        total: Total à régler sur place
+        thanks: Merci pour votre commande.
+
+auth:
+    login: Se connecter
+    logout: Se déconnecter
+    email: Adresse e-mail
+    password: Mot de passe
+    password_confirm: Confirmer le mot de passe
+    password_hint: 6 caractères minimum.
+    first_name: Prénom
+    last_name: Nom
+    no_account: Pas encore de compte ?
+    already: Déjà inscrit ?
+    signup: Créer un compte
+    signup_button: Créer mon compte
+    accept_terms: J'accepte les conditions d'utilisation
+    logged_as: Vous êtes connecté en tant que %user%.
+
+chatbot:
+    title: Assistant
+    greeting: Bonjour ! Comment puis-je vous aider ?
+    placeholder: Votre question...
+    open: Ouvrir l'assistant

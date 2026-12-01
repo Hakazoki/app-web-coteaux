@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nos produits{% endblock %}
+{% block title %}{{ 'products.title'|trans }}{% endblock %}
 
 {% block body %}
     {% include '_header.html.twig' %}
@@ -9,21 +9,19 @@
         <h1 class="ui header">
             <i class="shopping basket icon"></i>
             <div class="content">
-                Nos produits
-                <div class="sub header">Les produits de nos producteurs locaux.</div>
+                {{ 'products.title'|trans }}
+                <div class="sub header">{{ 'products.subtitle'|trans }}</div>
             </div>
         </h1>
 
         {% if products is empty %}
-            <div class="ui info message">Aucun produit pour le moment.</div>
+            <div class="ui info message">{{ 'products.empty'|trans }}</div>
         {% else %}
             <div class="ui four stackable cards">
                 {% for product in products %}
                     {% set rupture = product.status.value != 'disponible' %}
-                    <a
-                        class="card{{ rupture ? ' produit-rupture' : '' }}"
-                        href="{{ path('app_products_show', {id: product.id}) }}"
-                    >
+                    <a class="card{{ rupture ? ' produit-rupture' : '' }}"
+                       href="{{ path('app_products_show', {id: product.id}) }}">
                         <div class="image">
                             <img src="{{ product.image }}" alt="{{ product.name }}">
                         </div>
@@ -36,12 +34,12 @@
                         <div class="extra content">
                             <span class="right floated">
                                 {{ product.price|number_format(2, ',', ' ') }} €
-                                / {{ product.pricingType.value == 'kilogram' ? 'kg' : 'unité' }}
+                                / {{ product.pricingType.value == 'kilogram' ? 'products.per_kg'|trans : 'products.per_unit'|trans }}
                             </span>
                             {% if rupture %}
-                                <span class="ui small label">Rupture de stock</span>
+                                <span class="ui small label">{{ 'products.out_of_stock'|trans }}</span>
                             {% else %}
-                                <span class="ui small green label">Disponible</span>
+                                <span class="ui small green label">{{ 'products.available'|trans }}</span>
                             {% endif %}
                         </div>
                     </a>

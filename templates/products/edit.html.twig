@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Products{% endblock %}
+{% block title %}{{ 'products.edit_title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Edit Products</h1>
+    <h1>{{ 'products.edit_title'|trans }}</h1>
 
-    {{ include('products/_form.html.twig', {'button_label': 'Update'}) }}
+    {{ include('products/_form.html.twig', {'button_label': 'products.update'|trans}) }}
 
-    <a href="{{ path('app_products_index') }}">back to list</a>
+    <a href="{{ path('app_products_index') }}">{{ 'products.back'|trans }}</a>
 
     {{ include('products/_delete_form.html.twig') }}
 {% endblock %}

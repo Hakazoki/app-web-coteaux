@@ -3,17 +3,17 @@
 
     <div class="two fields">
         {{ form_row(registrationForm.first_name, {
-            label: 'Prénom',
+            label: 'auth.first_name'|trans,
             attr: {placeholder: 'ex. Matthyeu', autocomplete: 'given-name'}
         }) }}
         {{ form_row(registrationForm.last_name, {
-            label: 'Nom',
+            label: 'auth.last_name'|trans,
             attr: {placeholder: 'ex. Koch', autocomplete: 'family-name'}
         }) }}
     </div>
 
     <div class="field required {{ registrationForm.email.vars.valid ? '' : 'error' }}">
-        {{ form_label(registrationForm.email, 'Adresse e-mail') }}
+        {{ form_label(registrationForm.email, 'auth.email'|trans) }}
         <div class="ui left icon input">
             {{ form_widget(registrationForm.email, {attr: {placeholder: 'ex. gromli@exemple.fr', autocomplete: 'email'}}) }}
             <i class="envelope icon"></i>
@@ -24,14 +24,14 @@
     {% set mdp_classe = registrationForm.plainPassword.vars.valid and registrationForm.plainPassword.first.vars.valid ? '' : 'error' %}
     <div class="two fields">
         <div class="field required {{ mdp_classe }}">
-            {{ form_label(registrationForm.plainPassword.first) }}
+            {{ form_label(registrationForm.plainPassword.first, 'auth.password'|trans) }}
             <div class="ui left icon input">
                 {{ form_widget(registrationForm.plainPassword.first, {attr: {placeholder: '••••••••'}}) }}
                 <i class="lock icon"></i>
             </div>
         </div>
         <div class="field required {{ mdp_classe }}">
-            {{ form_label(registrationForm.plainPassword.second) }}
+            {{ form_label(registrationForm.plainPassword.second, 'auth.password_confirm'|trans) }}
             <div class="ui left icon input">
                 {{ form_widget(registrationForm.plainPassword.second, {attr: {placeholder: '••••••••'}}) }}
                 <i class="lock icon"></i>
@@ -39,13 +39,13 @@
         </div>
     </div>
     <div class="field {{ mdp_classe }}">
-        <small class="ui text grey">6 caractères minimum.</small>
+        <small class="ui text grey">{{ 'auth.password_hint'|trans }}</small>
         {{ form_errors(registrationForm.plainPassword) }}
         {{ form_errors(registrationForm.plainPassword.first) }}
     </div>
 
-    {{ form_row(registrationForm.agreeTerms, {label: 'J\'accepte les conditions d\'utilisation'}) }}
+    {{ form_row(registrationForm.agreeTerms, {label: 'auth.accept_terms'|trans}) }}
 
     <div class="ui hidden divider"></div>
-    <button type="submit" class="ui primary fluid button">Créer mon compte</button>
+    <button type="submit" class="ui primary fluid button">{{ 'auth.signup_button'|trans }}</button>
 {{ form_end(registrationForm) }}

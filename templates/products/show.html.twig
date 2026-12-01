@@ -1,54 +1,100 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Products{% endblock %}
+{% block title %}{{ product.name|capitalize }}{% endblock %}
 
 {% block body %}
-    <h1>Products</h1>
+    {% include '_header.html.twig' %}
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ product.id }}</td>
-            </tr>
-            <tr>
-                <th>Name</th>
-                <td>{{ product.name }}</td>
-            </tr>
-            <tr>
-                <th>Status</th>
-                <td>{{ product.status.value }}</td>
-            </tr>
-            <tr>
-                <th>Delay</th>
-                <td>{{ product.delay }}</td>
-            </tr>
-            <tr>
-                <th>Image</th>
-                <td>{{ product.image }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ product.description }}</td>
-            </tr>
-            <tr>
-                <th>Pricing_type</th>
-                <td>{{ product.pricingType.value }}</td>
-            </tr>
-            <tr>
-                <th>Price</th>
-                <td>{{ product.price }}</td>
-            </tr>
-            <tr>
-                <th>Quantity</th>
-                <td>{{ product.quantity }}</td>
-            </tr>
-        </tbody>
-    </table>
+    {% set rupture = product.status.value != 'disponible' %}
+    {% set proprietaire = is_granted('ROLE_PRODUCTER') and app.user.idProducter is same as(product.idProducter) %}
 
-    <a href="{{ path('app_products_index') }}">back to list</a>
+    <div class="ui container page-produit">
+        <a class="ui basic button" href="{{ path('app_products_index') }}">
+            <i class="arrow left icon"></i> {{ 'products.back'|trans }}
+        </a>
 
-    <a href="{{ path('app_products_edit', {'id': product.id}) }}">edit</a>
+        <div class="ui stackable two column grid produit-detail">
+            <div class="column">
+                <img class="ui fluid rounded image{{ rupture ? ' produit-rupture' : '' }}"
+                     src="{{ product.image }}" alt="{{ product.name }}">
+            </div>
 
-    {{ include('products/_delete_form.html.twig') }}
+            <div class="column">
+                <h1 class="ui header">
+                    {{ product.name|capitalize }}
+                    <div class="sub header">
+                        {{ 'products.by'|trans }} {{ product.idProducter.firstName }} {{ product.idProducter.lastName }}
+                    </div>
+                </h1>
+
+                {% if rupture %}
+                    <div class="ui label">{{ 'products.out_of_stock'|trans }}</div>
+                {% else %}
+                    <div class="ui green label">{{ 'products.available'|trans }}</div>
+                {% endif %}
+
+                <p class="produit-prix">
+                    {{ product.price|number_format(2, ',', ' ') }} €
+                    / {{ product.pricingType.value == 'kilogram' ? 'products.per_kg'|trans : 'products.per_unit'|trans }}
+                </p>
+
+                {% if product.description %}
+                    <p>{{ product.description }}</p>
+                {% endif %}
+
+                <div class="ui list">
+                    <div class="item">
+                        <i class="clock icon"></i>
+                        <div class="content">
+                            {{ (product.delay > 1 ? 'products.delay_many' : 'products.delay_one')|trans({'%count%': product.delay}) }}
+                        </div>
+                    </div>
+                    {% if not rupture %}
+                        <div class="item">
+                            <i class="boxes icon"></i>
+                            <div class="content">{{ 'products.in_stock'|trans({'%count%': product.quantity}) }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if rupture %}
+                    <div class="ui warning message">{{ 'products.unavailable'|trans }}</div>
+                    <button class="ui disabled primary button" type="button">
+                        <i class="cart plus icon"></i> {{ 'products.add_to_cart'|trans }}
+                    </button>
+                {% else %}
+                    <form class="ui form" method="post" action="{{ path('app_panier_ajouter', {id: product.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
+                        <div class="inline fields">
+                            <div class="field">
+                                <label for="quantite">{{ 'products.quantity'|trans }}</label>
+                                <input type="number" id="quantite" name="quantite"
+                                       min="1" max="{{ product.quantity }}" value="1" required>
+                            </div>
+                            <button class="ui primary button" type="submit">
+                                <i class="cart plus icon"></i> {{ 'products.add_to_cart'|trans }}
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+
+                {% if proprietaire %}
+                    <div class="ui divider"></div>
+                    <a class="ui button" href="{{ path('app_products_edit', {id: product.id}) }}">
+                        <i class="edit icon"></i> {{ 'products.edit'|trans }}
+                    </a>
+                    <form class="produit-suppression" method="post"
+                          action="{{ path('app_products_delete', {id: product.id}) }}"
+                          onsubmit="return confirm({{ 'products.delete_confirm'|trans|json_encode|e('html_attr') }});">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                        <button class="ui red basic button" type="submit">
+                            <i class="trash icon"></i> {{ 'products.delete'|trans }}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% include '_footer.html.twig' %}
 {% endblock %}
