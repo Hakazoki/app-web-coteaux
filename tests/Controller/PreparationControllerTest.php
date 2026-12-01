@@ -57,7 +57,8 @@ final class PreparationControllerTest extends WebTestCase
         $this->fabrique->enregistrer();
 
         $this->client->loginUser($this->em->find($compte::class, $compte->getId()));
-        $this->client->request('GET', '/dashboard/preparation.csv');
+        $crawler = $this->client->request('GET', '/dashboard');
+        $this->client->click($crawler->selectLink('Exporter la liste (CSV)')->link());
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'text/csv; charset=UTF-8');
