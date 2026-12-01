@@ -262,3 +262,17 @@ body:has(.page-panier) {
     gap: 2rem 2%;
     padding: 0 2% 2rem;
 }
+
+.page-produits {
+    padding: 2rem 0 3rem;
+}
+
+.page-produits .ui.cards > .card > .image img {
+    height: 14rem;
+    object-fit: cover;
+}
+
+.page-produits .card.produit-rupture {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
