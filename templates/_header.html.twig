@@ -31,9 +31,9 @@
       <div class="ui teal circular mini label" id="compteur-panier" {% if panier.nombreArticles == 0 %}hidden{% endif %}>{{ panier.nombreArticles }}</div>
     </a>
     {% if app.user %}
-      <div class="item">
+      <a class="item" href="{{ path('app_order_history') }}">
         <i class="user icon"></i> {{ app.user.firstName|default(app.user.userIdentifier) }}
-      </div>
+      </a>
       <a class="item" href="{{ path('app_logout') }}">{{ 'nav.logout'|trans }}</a>
     {% else %}
       <a class="item" href="{{ path('app_login') }}" data-modale="#modale-connexion">{{ 'nav.login'|trans }}</a>
