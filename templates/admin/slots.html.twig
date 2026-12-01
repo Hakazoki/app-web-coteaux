@@ -6,13 +6,11 @@
 {% include '_header.html.twig' %}
 <div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
     <div class="ui grid">
-
         <div class="four wide column">
             {% include 'admin/_sidebar.html.twig' with {active: 'slots'} %}
         </div>
 
         <div class="twelve wide column">
-
             <h1 class="ui header">
                 <i class="calendar alternate outline icon"></i>
                 <div class="content">
@@ -21,24 +19,35 @@
                 </div>
             </h1>
 
+            {# messages flash #}
+            {% for message in app.flashes('success') %}
+                <div class="ui success message">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="ui error message">{{ message }}</div>
+            {% endfor %}
+
+            <a class="ui primary button" href="{{ path('app_admin_slot_new') }}" style="margin-bottom: 1em;">
+                <i class="plus icon"></i> Ajouter un créneau
+            </a>
+
+            {# liste des créneaux #}
             {% if slots is empty %}
                 <div class="ui placeholder segment">
                     <div class="ui icon header">
                         <i class="calendar alternate outline icon"></i>
                         Aucun créneau configuré
                     </div>
-                    <button class="ui primary button" disabled>
-                        <i class="plus icon"></i> Ajouter un créneau
-                    </button>
-                    <p style="margin-top: 1em;"><em>En attente de l'entité Creneau.</em></p>
                 </div>
             {% else %}
                 <table class="ui celled striped table">
                     <thead>
                         <tr>
                             <th>Point de retrait</th>
-                            <th>Jour</th>
-                            <th>Horaire</th>
+                            <th>Début</th>
+                            <th>Fin</th>
+                            <th>Réservations</th>
+                            <th>Statut</th>
                             <th class="center aligned">Actions</th>
                         </tr>
                     </thead>
@@ -46,17 +55,34 @@
                         {% for slot in slots %}
                             <tr>
                                 <td>{{ slot.pickupPoint.name }}</td>
-                                <td>{{ slot.day }}</td>
-                                <td>{{ slot.startTime }} - {{ slot.endTime }}</td>
+                                <td>{{ slot.startAt|date('d/m/Y H:i') }}</td>
+                                <td>{{ slot.endAt|date('d/m/Y H:i') }}</td>
+                                <td>{{ slot.bookedCount }} / {{ slot.capacity }}</td>
+                                <td>
+                                    {% if slot.full %}
+                                        <span class="ui red label">Complet</span>
+                                    {% elseif slot.endAt < date() %}
+                                        <span class="ui grey label">Passé</span>
+                                    {% else %}
+                                        <span class="ui green label">{{ slot.remainingPlaces }} place(s) restante(s)</span>
+                                    {% endif %}
+                                </td>
                                 <td class="center aligned">
-                                    <button class="ui small button"><i class="edit icon"></i> Modifier</button>
+                                    <a class="ui small button" href="{{ path('app_admin_slot_edit', {id: slot.id}) }}">
+                                        <i class="edit icon"></i> Modifier
+                                    </a>
+                                    <form method="post" action="{{ path('app_admin_slot_delete', {id: slot.id}) }}" style="display: inline-block;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-slot' ~ slot.id) }}">
+                                        <button type="submit" class="ui small red button">
+                                            <i class="trash icon"></i> Supprimer
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             {% endif %}
-
         </div>
     </div>
 </div>

@@ -14,6 +14,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\PickupPoint;
+use App\Entity\TimeSlot;
+use App\Form\PickupPointType;
+use App\Form\TimeSlotType;
+use App\Repository\PickupPointRepository;
+use App\Repository\TimeSlotRepository;
 
 final class DashboardController extends AbstractController
 {
@@ -148,23 +154,121 @@ final class DashboardController extends AbstractController
         return $this->redirectToRoute('app_admin_dashboard');
     }
 
-    #[Route('/admin/pickup-points', name: 'app_admin_pickup_points')]
+    // liste des points de retrait
+    #[Route('/admin/pickup-points', name: 'app_admin_pickup_points', methods: ['GET'])]
     #[IsGranted('ROLE_COORDINATOR')]
-    public function pickupPoints(): Response
+    public function pickupPoints(PickupPointRepository $pickupPointRepository): Response
     {
         return $this->render('admin/pickup_points.html.twig', [
-            'pickupPoints' => [],
+            'pickupPoints' => $pickupPointRepository->findBy([], ['name' => 'ASC']),
         ]);
     }
 
-    #[Route('/admin/slots', name: 'app_admin_slots')]
+    // liste des créneaux
+    #[Route('/admin/slots', name: 'app_admin_slots', methods: ['GET'])]
     #[IsGranted('ROLE_COORDINATOR')]
-    public function slots(): Response
+    public function slots(TimeSlotRepository $timeSlotRepository): Response
     {
         return $this->render('admin/slots.html.twig', [
-            'slots' => [],
+            'slots' => $timeSlotRepository->findBy([], ['startAt' => 'ASC']),
         ]);
     }
+
+    // création et modification d'un point de retrait
+    #[Route('/admin/pickup-points/new', name: 'app_admin_pickup_point_new', methods: ['GET', 'POST'])]
+    #[Route('/admin/pickup-points/{id}/edit', name: 'app_admin_pickup_point_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_COORDINATOR')]
+    public function pickupPointForm(?PickupPoint $pickupPoint, Request $request, EntityManagerInterface $em): Response
+    {
+        $isEdit = null !== $pickupPoint;
+        $pickupPoint ??= new PickupPoint();
+
+        $form = $this->createForm(PickupPointType::class, $pickupPoint);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($pickupPoint);
+            $em->flush();
+
+            $this->addFlash('success', $isEdit ? 'Point de retrait modifié.' : 'Point de retrait créé.');
+            return $this->redirectToRoute('app_admin_pickup_points');
+        }
+
+        return $this->render('admin/pickup_point_form.html.twig', [
+            'form'   => $form,
+            'isEdit' => $isEdit,
+        ]);
+    }
+
+    // suppression d'un point de retrait
+    #[Route('/admin/pickup-points/{id}/delete', name: 'app_admin_pickup_point_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_COORDINATOR')]
+    public function pickupPointDelete(PickupPoint $pickupPoint, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-point'.$pickupPoint->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        if (!$pickupPoint->getTimeSlots()->isEmpty()) {
+            $this->addFlash('error', "Impossible : des créneaux sont liés à ce point de retrait. Supprimez-les d'abord.");
+            return $this->redirectToRoute('app_admin_pickup_points');
+        }
+
+        $em->remove($pickupPoint);
+        $em->flush();
+
+        $this->addFlash('success', 'Point de retrait supprimé.');
+        return $this->redirectToRoute('app_admin_pickup_points');
+    }
+
+    // création et modification d'un créneau
+    #[Route('/admin/slots/new', name: 'app_admin_slot_new', methods: ['GET', 'POST'])]
+    #[Route('/admin/slots/{id}/edit', name: 'app_admin_slot_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_COORDINATOR')]
+    public function slotForm(?TimeSlot $slot, Request $request, EntityManagerInterface $em): Response
+    {
+        $isEdit = null !== $slot;
+        $slot ??= new TimeSlot();
+
+        $form = $this->createForm(TimeSlotType::class, $slot);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($slot);
+            $em->flush();
+
+            $this->addFlash('success', $isEdit ? 'Créneau modifié.' : 'Créneau créé.');
+            return $this->redirectToRoute('app_admin_slots');
+        }
+
+        return $this->render('admin/slot_form.html.twig', [
+            'form'   => $form,
+            'isEdit' => $isEdit,
+        ]);
+    }
+
+    // suppression d'un créneau
+    #[Route('/admin/slots/{id}/delete', name: 'app_admin_slot_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_COORDINATOR')]
+    public function slotDelete(TimeSlot $slot, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-slot'.$slot->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        if ($slot->getBookedCount() > 0) {
+            $this->addFlash('error', 'Impossible : des commandes sont liées à ce créneau.');
+            return $this->redirectToRoute('app_admin_slots');
+        }
+
+        $em->remove($slot);
+        $em->flush();
+
+        $this->addFlash('success', 'Créneau supprimé.');
+        return $this->redirectToRoute('app_admin_slots');
+    }
+
+    
 
     // parti client
 
@@ -172,20 +276,17 @@ final class DashboardController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function myOrders(OrderRepository $orderRepository): Response
     {
-        // temp : en attente du gabarit order/my_orders.html.twig
-        //
-        // $orders = $orderRepository->findBy(
-        //     ['Id_User' => $this->getUser()],
-        //     ['time_slot' => 'ASC']
-        // );
-        //
-        // return $this->render('order/my_orders.html.twig', [
-        //     'orders' => $orders,
-        // ]);
-
-        // temp : données de teste
+        
+        
+        $orders = $orderRepository->findBy(
+            ['Id_User' => $this->getUser()],
+            ['time_slot' => 'ASC']
+         );
+        
         return $this->render('order/my_orders.html.twig', [
-            'orders' => [],
+             'orders' => $orders,
         ]);
     }
+
+
 }

@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Modifier le point de retrait' : 'Ajouter un point de retrait' }}{% endblock %}
+
+{% block body %}
+{% include '_header.html.twig' %}
+<div class="ui container" style="margin-top: 2em; margin-bottom: 2em;">
+    <div class="ui grid">
+        <div class="four wide column">
+            {% include 'admin/_sidebar.html.twig' with {active: 'pickup_points'} %}
+        </div>
+
+        <div class="twelve wide column">
+            <h1 class="ui header">
+                <i class="map marker alternate icon"></i>
+                <div class="content">{{ isEdit ? 'Modifier le point de retrait' : 'Ajouter un point de retrait' }}</div>
+            </h1>
+
+            {# formulaire du point de retrait #}
+            {{ form_start(form, {attr: {class: 'ui form segment'}}) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.address) }}
+                {{ form_row(form.location) }}
+                <button type="submit" class="ui primary button">
+                    <i class="save icon"></i> {{ isEdit ? 'Enregistrer les modifications' : 'Créer le point de retrait' }}
+                </button>
+                <a class="ui button" href="{{ path('app_admin_pickup_points') }}">Annuler</a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% include '_footer.html.twig' %}
+{% endblock %}
