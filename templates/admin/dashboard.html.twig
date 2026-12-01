@@ -40,7 +40,7 @@
                 <div class="ui card">
                     <div class="content">
                         <div class="ui teal statistic">
-                            <div class="value">—</div>
+                            <div class="value">{{ pendingOrders }}</div>
                             <div class="label">En attente</div>
                         </div>
                     </div>
@@ -48,7 +48,7 @@
                 <div class="ui card">
                     <div class="content">
                         <div class="ui green statistic">
-                            <div class="value">—</div>
+                            <div class="value">{{ finishedOrders }}</div>
                             <div class="label">Retirées</div>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
                 <div class="ui card">
                     <div class="content">
                         <div class="ui red statistic">
-                            <div class="value">—</div>
+                            <div class="value">{{ notPickedUp|length }}</div>
                             <div class="label">Non retirées</div>
                         </div>
                     </div>
@@ -81,21 +81,23 @@
                             <td>#{{ order.id }}</td>
                             <td>{{ order.idUser.email }}</td>
                             <td>
-                                <span class="ui grey label">—</span>
-                                {# quand le champ status existera :
-                                {% if order.status == 'retiree' %}
+                                {% if order.status.value == 'retiré' %}
                                     <span class="ui green label"><i class="check icon"></i> Retirée</span>
-                                {% elseif order.status == 'non_retiree' %}
-                                    <span class="ui red label"><i class="warning icon"></i> Non retirée</span>
+                                {% elseif order.status.value == 'annulé' %}
+                                    <span class="ui grey label">Annulée</span>
                                 {% else %}
-                                    <span class="ui teal label"><i class="clock icon"></i> En attente</span>
+                                    <span class="ui teal label"><i class="clock icon"></i> {{ order.status.value|capitalize }}</span>
                                 {% endif %}
-                                #}
                             </td>
                             <td class="center aligned">
-                                <button class="ui small green button">
-                                    <i class="check icon"></i> Marquer retirée
-                                </button>
+                                {% if order.status.value not in ['retiré', 'annulé'] %}
+                                    <form method="post" action="{{ path('app_admin_order_pickup', {id: order.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('pickup' ~ order.id) }}">
+                                        <button type="submit" class="ui small green button">
+                                            <i class="check icon"></i> Marquer retirée
+                                        </button>
+                                    </form>
+                                {% endif %}
                             </td>
                         </tr>
                     {% else %}
@@ -117,7 +119,39 @@
                         <div class="sub header">À traiter en priorité</div>
                     </div>
                 </h2>
-                <p><em>Cette section affichera les commandes dont le créneau de retrait est dépassé.</em></p>
+                {% if notPickedUp is not empty %}
+                    <table class="ui celled table">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Client</th>
+                                <th>Créneau dépassé</th>
+                                <th>Statut</th>
+                                <th class="center aligned">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in notPickedUp %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.idUser.email }}</td>
+                                    <td>{{ order.timeSlot.endAt|date('d/m/Y H:i') }}</td>
+                                    <td>{{ order.status.value|capitalize }}</td>
+                                    <td class="center aligned">
+                                        <form method="post" action="{{ path('app_admin_order_pickup', {id: order.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('pickup' ~ order.id) }}">
+                                            <button type="submit" class="ui small green button">
+                                                <i class="check icon"></i> Marquer retirée
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p><em>Aucune commande non retirée.</em></p>
+                {% endif %}
             </div>
 
         </div>
