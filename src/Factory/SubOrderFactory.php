@@ -35,8 +35,8 @@ final class SubOrderFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'id_Order' => OrderFactory::new(),
-            'id_Products' => ProductsFactory::new(),
+            'id_Order' => OrderFactory::random(),
+            'id_Products' => ProductsFactory::random(),
             'price' => self::faker()->randomFloat(2,5,150),
             'producter_time_slot' => self::faker()->dateTimeBetween('now', '+7 days'),
             'quantity' => self::faker()->randomFloat(2,0,100),

@@ -37,7 +37,7 @@ final class ProductsFactory extends PersistentObjectFactory
     {
         return [
             'delay' => self::faker()->numberBetween(1,5),
-            'id_Producter' => ProducterFactory::new(),
+            'id_Producter' => ProducterFactory::random(),
             'image' => self::faker()->imageUrl(330, 500, 'couverture', true),
             'name' => self::faker()->word(),
             'price' => self::faker()->randomFloat(2,5,150),

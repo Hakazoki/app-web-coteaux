@@ -3,7 +3,7 @@
 namespace App\Factory;
 
 use App\Entity\Order;
-use App\Enum\OrderStatus;
+use App\Enum\StatusOrder;
 use App\Enum\PickupLocation;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
@@ -36,7 +36,7 @@ final class OrderFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'id_User' => UsersFactory::new(),
+            'id_User' => UsersFactory::random(),
             'pickup_location' => self::faker()->RandomElement(PickupLocation::cases()),
             'status' => self::faker()->RandomElement(StatusOrder::cases()),
             'time_slot' => self::faker()->dateTimeBetween('now', '+7 days'),
