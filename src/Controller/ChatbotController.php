@@ -72,15 +72,16 @@ class ChatbotController extends AbstractController
             . $this->contexteStock($message, $fichierStock)
             . "Question du client : " . $message;
 
-        // 4. Interroger le modèle
+        // 4. Interroger le modèle (~28 tokens/s sur CPU : 1024 tokens tiennent dans la limite ci-dessous)
+        set_time_limit(90);
         try {
             $response = $httpClient->request('POST', $llmUrl . '/v1/chat/completions', [
                 'json' => [
                     'messages' => [['role' => 'user', 'content' => $prompt]],
                     'temperature' => 0.6,
-                    'max_tokens' => 2048,
+                    'max_tokens' => 1024,
                 ],
-                'timeout' => 120,
+                'timeout' => 80,
             ]);
             $content = $response->toArray()['choices'][0]['message']['content'] ?? '';
         } catch (\Throwable $e) {
@@ -90,6 +91,8 @@ class ChatbotController extends AbstractController
         // 5. Retirer la partie "réflexion" <think>...</think>
         if (str_contains($content, '</think>')) {
             $content = substr($content, strrpos($content, '</think>') + strlen('</think>'));
+        } elseif (str_contains($content, '<think>')) {
+            $content = '';                                    // coupé en pleine réflexion : pas de réponse exploitable
         }
         // Le widget affiche du texte brut : on retire le gras Markdown que le modèle ajoute parfois
         $reply = trim(str_replace('**', '', $content));
