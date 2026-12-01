@@ -21,9 +21,6 @@ class Order
     #[ORM\Column(enumType: StatusOrder::class)]
     private StatusOrder $status = StatusOrder::PENDING;
 
-    #[ORM\Column]
-    private ?\DateTime $time_slot = null;
-
     #[ORM\Column(enumType: PickupLocation::class)]
     private PickupLocation $pickup_location = PickupLocation::BARN;
 
@@ -43,6 +40,9 @@ class Order
     #[ORM\OneToMany(targetEntity: SubOrder::class, mappedBy: 'Id_Order')]
     private Collection $subOrders;
 
+    #[ORM\ManyToOne(inversedBy: 'orders')]
+    private ?TimeSlot $time_slot = null;
+
     public function __construct()
     {
         $this->subOrders = new ArrayCollection();
@@ -61,18 +61,6 @@ class Order
     public function setStatus(StatusOrder $status): static
     {
         $this->status = $status;
-
-        return $this;
-    }
-
-    public function getTimeSlot(): ?\DateTime
-    {
-        return $this->time_slot;
-    }
-
-    public function setTimeSlot(\DateTime $time_slot): static
-    {
-        $this->time_slot = $time_slot;
 
         return $this;
     }
@@ -113,18 +101,6 @@ class Order
         return $this;
     }
 
-    public function getSlot(): ?TimeSlot
-    {
-        return $this->slot;
-    }
-
-    public function setSlot(?TimeSlot $slot): static
-    {
-        $this->slot = $slot;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, SubOrder>
      */
@@ -151,6 +127,18 @@ class Order
                 $subOrder->setIdOrder(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getTimeSlot(): ?TimeSlot
+    {
+        return $this->time_slot;
+    }
+
+    public function setTimeSlot(?TimeSlot $time_slot): static
+    {
+        $this->time_slot = $time_slot;
 
         return $this;
     }

@@ -40,7 +40,7 @@ class TimeSlot
     /**
      * @var Collection<int, Order>
      */
-    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'slot')]
+    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'time_slot')]
     private Collection $orders;
 
     public function __construct()
@@ -101,33 +101,6 @@ class TimeSlot
         return $this;
     }
 
-    /**
-     * @return Collection<int, Order>
-     */
-    public function getOrders(): Collection
-    {
-        return $this->orders;
-    }
-
-    public function addOrder(Order $order): static
-    {
-        if (!$this->orders->contains($order)) {
-            $this->orders->add($order);
-            $order->setSlot($this);
-        }
-
-        return $this;
-    }
-
-    public function removeOrder(Order $order): static
-    {
-        if ($this->orders->removeElement($order) && $order->getSlot() === $this) {
-            $order->setSlot(null);
-        }
-
-        return $this;
-    }
-
     // RG2 : une commande annulée libère sa place
     public function getBookedCount(): int
     {
@@ -147,5 +120,35 @@ class TimeSlot
     public function __toString(): string
     {
         return sprintf('%s, %s', $this->pickupPoint, $this->startAt?->format('d/m/Y H:i'));
+    }
+
+    /**
+     * @return Collection<int, Order>
+     */
+    public function getOrders(): Collection
+    {
+        return $this->orders;
+    }
+
+    public function addOrder(Order $order): static
+    {
+        if (!$this->orders->contains($order)) {
+            $this->orders->add($order);
+            $order->setTimeSlot($this);
+        }
+
+        return $this;
+    }
+
+    public function removeOrder(Order $order): static
+    {
+        if ($this->orders->removeElement($order)) {
+            // set the owning side to null (unless already changed)
+            if ($order->getTimeSlot() === $this) {
+                $order->setTimeSlot(null);
+            }
+        }
+
+        return $this;
     }
 }

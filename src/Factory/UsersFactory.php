@@ -4,6 +4,7 @@ namespace App\Factory;
 
 use App\Entity\Users;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * @extends PersistentObjectFactory<Users>
@@ -15,7 +16,7 @@ final class UsersFactory extends PersistentObjectFactory
      *
      * @todo inject services if required
      */
-    public function __construct()
+    public function __construct(private UserPasswordHasherInterface $passwordHasher)
     {
     }
 
@@ -37,7 +38,7 @@ final class UsersFactory extends PersistentObjectFactory
             'email' => self::faker()->email(),
             'first_name' => self::faker()->firstName(),
             'last_name' => self::faker()->lastName(),
-            'password' => self::faker()->word(),
+            'password' => self::faker()->password(8,20),
             'roles' => [],
         ];
     }
@@ -48,8 +49,13 @@ final class UsersFactory extends PersistentObjectFactory
     #[\Override]
     protected function initialize(): static
     {
-        return $this
-            // ->afterInstantiate(function(Users $users): void {})
-        ;
+        return $this->afterInstantiate(function (Users $user): void {
+            $user->setPassword(
+                $this->passwordHasher->hashPassword(
+                    $user,
+                    $user->getPassword()
+                )
+            );
+        });
     }
 }

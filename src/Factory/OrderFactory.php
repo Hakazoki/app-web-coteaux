@@ -37,9 +37,9 @@ final class OrderFactory extends PersistentObjectFactory
     {
         return [
             'id_User' => UsersFactory::random(),
-            'pickup_location' => self::faker()->RandomElement(PickupLocation::cases()),
+            'pickup_location' => self::faker()->randomElement(PickupLocation::cases()),
             'status' => self::faker()->RandomElement(StatusOrder::cases()),
-            'time_slot' => self::faker()->dateTimeBetween('now', '+7 days'),
+            'time_slot' => TimeSlotFactory::random(),
             'total_price' => self::faker()->randomFloat(2,5,150),
         ];
     }
