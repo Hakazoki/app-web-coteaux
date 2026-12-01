@@ -66,8 +66,7 @@ final class Fabrique
 
     public function commande(Users $client, ?TimeSlot $creneau = null, StatusOrder $etat = StatusOrder::PENDING): Order
     {
-        $o = (new Order())->setIdUser($client)->setStatus($etat)->setTotalPrice(10)
-            ->setTimeSlot(new \DateTime('+1 day'));
+        $o = (new Order())->setIdUser($client)->setStatus($etat)->setTotalPrice(10);
         $creneau?->addOrder($o);
 
         return $this->garder($o);

@@ -31,9 +31,6 @@ class Order
     #[ORM\JoinColumn(nullable: false)]
     private ?Users $Id_User = null;
 
-    #[ORM\ManyToOne(inversedBy: 'orders')]
-    private ?TimeSlot $slot = null;
-
     /**
      * @var Collection<int, SubOrder>
      */

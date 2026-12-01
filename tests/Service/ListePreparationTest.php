@@ -44,7 +44,7 @@ final class ListePreparationTest extends TestCase
             ->setCapacity(10);
         $commande = (new Order())
             ->setIdUser((new Users())->setFirstName('Claire')->setLastName('Morin'))
-            ->setSlot($creneau);
+            ->setTimeSlot($creneau);
         $produit = (new Products())->setName('Comté')->setPricingType(PricingType::KG);
 
         return (new SubOrder())->setIdOrder($commande)->setIdProducts($produit)->setQuantity(1.5);

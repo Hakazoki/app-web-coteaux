@@ -23,7 +23,7 @@ final class ListePreparation
         return $this->lignes->createQueryBuilder('l')
             ->join('l.Id_Products', 'p')
             ->join('l.Id_Order', 'o')
-            ->leftJoin('o.slot', 's')
+            ->leftJoin('o.time_slot', 's')
             ->where('p.Id_Producter = :producteur')
             ->andWhere('l.status IN (:a_preparer)')
             ->andWhere('o.status NOT IN (:terminees)')
@@ -49,11 +49,11 @@ final class ListePreparation
             $commande = $ligne->getIdOrder();
             $produit = $ligne->getIdProducts();
             $client = $commande->getIdUser();
-            $creneau = $commande->getSlot();
+            $creneau = $commande->getTimeSlot();
 
             fputcsv($flux, [
                 $commande->getId(),
-                ($creneau?->getStartAt() ?? $commande->getTimeSlot())?->format('d/m/Y H:i'),
+                $creneau?->getStartAt()?->format('d/m/Y H:i'),
                 $creneau?->getPickupPoint()?->getName() ?? $commande->getPickupLocation()->value,
                 trim($client?->getFirstName().' '.$client?->getLastName()),
                 $produit->getName(),
