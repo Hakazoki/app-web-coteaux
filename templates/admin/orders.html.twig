@@ -37,7 +37,7 @@
                         <tr>
                             <td>#{{ order.id }}</td>
                             <td>{{ order.idUser.email }}</td>
-                            <td>{{ order.timeSlot|date('d/m/Y H:i') }}</td>
+                            <td>{{ order.timeSlot ? order.timeSlot.startAt|date('d/m/Y H:i') : '—' }}</td>
                             <td>{{ order.totalPrice }} €</td>
                             <td>
                                 {% if order.status.name == 'FINISHED' %}

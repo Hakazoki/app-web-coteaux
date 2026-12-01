@@ -40,8 +40,9 @@ security:
         - { path: ^/products/new, roles: ROLE_PRODUCTER }
         - { path: ^/products/\d+/edit, roles: ROLE_PRODUCTER }
         - { path: ^/products/\d+$, roles: ROLE_PRODUCTER, methods: [POST] }
-        #- { path: ^/admin, roles: ROLE_COORDINATOR }
-        #- { path: ^/dashboard, roles: ROLE_PRODUCTER }
+        - { path: ^/admin, roles: ROLE_COORDINATOR }
+        - { path: ^/dashboard, roles: ROLE_PRODUCTER }
+        - { path: ^/my-orders, roles: ROLE_USER }
 
 when@test:
     security:

@@ -91,7 +91,8 @@
                     <td class="center aligned">
                         {% if line.status.name == 'PENDING' %}
                             <form method="post"
-                                  action="{{ path('app_producter_line_prepare', {id: line.id}) }}">
+                                  action="{{ path('app_producter_order_line_prepare', {id: line.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('prepare' ~ line.id) }}">
                                 <button type="submit" class="ui small green button">
                                     <i class="check icon"></i> Préparée
                                 </button>

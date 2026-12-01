@@ -40,11 +40,17 @@
                         </tr>
                         <tr>
                             <td>Créneau de retrait</td>
-                            <td>{{ order.timeSlot|date('d/m/Y à H:i') }}</td>
+                            <td>
+                                {% if order.timeSlot %}
+                                    {{ order.timeSlot.startAt|date('d/m/Y') }}, {{ order.timeSlot.startAt|date('H:i') }} – {{ order.timeSlot.endAt|date('H:i') }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
                         </tr>
                         <tr>
                             <td>Point de retrait</td>
-                            <td>{{ order.pickupLocation.value }}</td>
+                            <td>{{ order.timeSlot ? order.timeSlot.pickupPoint.name : order.pickupLocation.value }}</td>
                         </tr>
                         <tr>
                             <td>Statut</td>
