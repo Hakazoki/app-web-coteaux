@@ -166,7 +166,7 @@ auth:
     logged_as: Vous êtes connecté en tant que %user%.
 
 chatbot:
-    title: Assistant
-    greeting: Bonjour ! Comment puis-je vous aider ?
+    title: Gaston
+    greeting: Bonjour, moi c'est Gaston ! Qu'est-ce qui vous ferait plaisir ?
     placeholder: Votre question...
-    open: Ouvrir l'assistant
+    open: Discuter avec Gaston
