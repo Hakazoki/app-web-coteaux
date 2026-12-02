@@ -64,7 +64,7 @@ class AppFixtures extends Fixture
         ];
         //Mêmes noms que la page producteurs (templates/producers.html.twig)
         $names = [
-            'CHEESE' => ['Rodolphe','du smegma'], 'WINE' => ['Romain','Conti'], 'CHICKEN' => ['Kadoc',''],
+            'CHEESE' => ['Brie','de Nice'], 'WINE' => ['Romain','Conti'], 'CHICKEN' => ['Kadoc',''],
             'JUICE' => ['Steve','Jobs'], 'HONEY' => ['Maya',''], 'BREAD' => ['Laura','Felpin'],
             'VEGETABLE' => ['Didier','Deschamps'], 'HERB' => ['Panoramix',''],
         ];
