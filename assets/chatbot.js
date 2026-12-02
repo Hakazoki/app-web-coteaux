@@ -10,6 +10,9 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// Échanges de la page en cours (un seul popup par page)
+const historique = [];
+
 // Envoyer un message
 document.addEventListener('submit', async (e) => {
     const form = e.target.closest('.chatbot-form');
@@ -37,12 +40,16 @@ document.addEventListener('submit', async (e) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             // debut : premier message de la conversation, le serveur réextrait alors le stock en CSV
-            body: JSON.stringify({ message: text, debut: !chatbot.dataset.conversation }),
+            // historique : derniers échanges, pour que le bot suive le fil de la conversation
+            body: JSON.stringify({ message: text, debut: !chatbot.dataset.conversation, historique: historique.slice(-6) }),
         });
         const data = await res.json();
         chatbot.dataset.conversation = 'en cours';
         loading.remove();
         addMessage(messages, data.reply ?? data.error ?? 'Erreur inconnue', 'bot');
+        if (data.reply) {
+            historique.push({ role: 'user', content: text }, { role: 'assistant', content: data.reply });
+        }
     } catch {
         loading.remove();
         addMessage(messages, 'Impossible de contacter le serveur.', 'bot');

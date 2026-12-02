@@ -112,13 +112,17 @@ Les photos d'illustration viennent d'[Unsplash](https://unsplash.com) (licence U
 
 ## Modèle du chatbot
 
-Le modèle n'est pas dans le dépôt, il faut le télécharger ici :
-https://huggingface.co/unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf
+Le chatbot utilise [Qwen2.5 3B Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF) (2,1 Go), servi par llama.cpp. Le modèle n'est pas dans le dépôt, il faut le télécharger ici :
+https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf
 
-Créer un dossier `models` à la racine du projet et mettre le fichier `DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf` dedans, sans le renommer.
+Le mettre dans le dossier `models` à la racine du projet, sans le renommer. Le dossier est créé par Docker et appartient à `root` : le plus simple est de télécharger depuis le conteneur PHP.
+```bash
+docker compose exec php curl -L -o /app/models/qwen2.5-3b-instruct-q4_k_m.gguf https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf
+```
 
 Puis lancer le modèle :
-
 ```bash
 docker compose up -d llm
 ```
+
+Le chatbot répond à partir des vraies données du site : le stock lié à la question, les points de retrait, les prochains créneaux libres et le paiement sur place. Après une modification de son code, vider le cache puis `docker compose restart php` (FrankenPHP garde le code en mémoire).
