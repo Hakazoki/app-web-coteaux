@@ -14,14 +14,53 @@ class AppFixtures extends Fixture
         //Création des utilisateurs, du profil coordinateur et des profils producteurs qui sont chacun relié à leur activité et à leurs produits
         UsersFactory::createOne(['email'=>'coord@example.test','password'=>'coord123','roles'=>['ROLE_COORDINATOR']]);
         $catalogue = [
-            'CHEESE' => [['Camembert',5.50],['Tomme fermière',19.00,PricingType::KG],['Fromage de chèvre',4.20]],
-            'WINE' => [['Vin rouge',9.50],['Vin blanc',8.50],['Vin rosé',7.50]],
-            'CHICKEN' => [['Poulet entier',12.00,PricingType::KG],['Filets de poulet',16.00,PricingType::KG],['Cuisses de poulet',9.00,PricingType::KG]],
-            'JUICE' => [['Jus de pomme',3.50],['Jus pétillant',4.50],['Jus pomme-poire',4.00]],
-            'HONEY' => [['Miel de fleurs',7.50],['Miel de châtaignier',9.00],['Miel de printemps',8.00]],
-            'BREAD' => [['Baguette',1.20],['Pain de campagne',4.50],['Brioche',6.00]],
-            'VEGETABLE' => [['Carottes',2.50,PricingType::KG],['Tomates',4.00,PricingType::KG],['Pommes de terre',2.00,PricingType::KG]],
-            'HERB' => [['Verveine',4.00],['Camomille',4.50],['Menthe séchée',3.50]],
+            'CHEESE' => [
+                ['Camembert', 5.50, PricingType::UNIT, 'images/products/fromage/camembert.jpg'],
+                ['Tomme fermière', 19.00, PricingType::KG, 'images/products/fromage/tomme-fermiere.jpg'],
+                ['Fromage de chèvre', 4.20, PricingType::UNIT, 'images/products/fromage/fromage-chèvre.jpg'],
+            ],
+
+            'WINE' => [
+                ['Vin rouge', 9.50, PricingType::UNIT, 'images/products/vin/vin-rouge.jpg'],
+                ['Vin blanc', 8.50, PricingType::UNIT, 'images/products/vin/vin-blanc.jpg'],
+                ['Vin rosé', 7.50, PricingType::UNIT, 'images/products/vin/vin-rose.jpg'],
+            ],
+
+            'CHICKEN' => [
+                ['Poulet entier', 12.00, PricingType::KG, 'images/products/poulet/poulet-entier.jpg'],
+                ['Filets de poulet', 16.00, PricingType::KG, 'images/products/poulet/filet-poulet.jpg'],
+                ['Cuisses de poulet', 9.00, PricingType::KG, 'images/products/poulet/cuisse-poulet.jpg'],
+            ],
+
+            'JUICE' => [
+                ['Jus de pomme', 3.50, PricingType::UNIT, 'images/products/jus/jus-pomme.jpg'],
+                ['Jus pétillant', 4.50, PricingType::UNIT, 'images/products/jus/jus-petillant.jpg'],
+                ['Jus pomme-poire', 4.00, PricingType::UNIT, 'images/products/jus/jus-pomme-poire.jpeg'],
+            ],
+
+            'HONEY' => [
+                ['Miel de fleurs', 7.50, PricingType::UNIT, 'images/products/miel/miel-fleur.jpg'],
+                ['Miel de châtaignier', 9.00, PricingType::UNIT, 'images/products/miel/miel-chataignier.jpg'],
+                ['Miel de printemps', 8.00, PricingType::UNIT, 'images/products/miel/miel-printemps.png'],
+            ],
+
+            'BREAD' => [
+                ['Baguette', 1.20, PricingType::UNIT, 'images/products/pain/baguette.jpg'],
+                ['Pain de campagne', 4.50, PricingType::UNIT, 'images/products/pain/pain-campagne.jpg'],
+                ['Brioche', 6.00, PricingType::UNIT, 'images/products/pain/brioche.jpg'],
+            ],
+
+            'VEGETABLE' => [
+                ['Carottes', 2.50, PricingType::KG, 'images/products/légume/carotte.jpg'],
+                ['Tomates', 4.00, PricingType::KG, 'images/products/légume/tomates.jpg'],
+                ['Pommes de terre', 2.00, PricingType::KG, 'images/products/légume/patate.jpg'],
+            ],
+
+            'HERB' => [
+                ['Verveine', 4.00, PricingType::UNIT, 'images/products/herbe/verveine.jpg'],
+                ['Camomille', 4.50, PricingType::UNIT, 'images/products/herbe/camomille.jpg'],
+                ['Menthe séchée', 3.50, PricingType::UNIT, 'images/products/herbe/menthe-sechee.jpg'],
+            ],
         ];
         //Mêmes noms que la page producteurs (templates/producers.html.twig)
         $names = [
@@ -41,7 +80,7 @@ class AppFixtures extends Fixture
             foreach ($catalogue[$activity->name] as $entry) {
                 $products[] = ProductsFactory::createOne([
                     'id_Producter'=>$producer,'name'=>$entry[0],'price'=>$entry[1],
-                    'pricing_type'=>$entry[2] ?? PricingType::UNIT,'quantity'=>100,
+                    'pricing_type'=>$entry[2] ?? PricingType::UNIT,'image' => $entry[3],'quantity'=>100,
                     'status'=>Status::DISPO,'delay'=>1,'description'=>'Produit local : '.$entry[0],
                 ]);
             }

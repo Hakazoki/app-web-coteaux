@@ -4,7 +4,7 @@
             {% for product in carouselProducts %}
                 <div class="itemcarousel" style="--position: {{ loop.index }}">
                     <div class="cardcarousel cardcarousel--image">
-                        <img src="{{ product.image }}" alt="{{ product.name }}">
+                        <img src="{{ asset(product.image) }}" alt="{{ product.name }}">
                     </div>
                 </div>
             {% endfor %}

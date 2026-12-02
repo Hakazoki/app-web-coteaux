@@ -16,7 +16,7 @@
         <div class="ui stackable two column grid produit-detail">
             <div class="column">
                 <img class="ui fluid rounded image{{ rupture ? ' produit-rupture' : '' }}"
-                     src="{{ product.image }}" alt="{{ product.name }}">
+                     src="{{ asset(product.image) }}" alt="{{ product.name }}">
             </div>
 
             <div class="column">

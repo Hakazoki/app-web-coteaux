@@ -23,7 +23,7 @@
                     <a class="card{{ rupture ? ' produit-rupture' : '' }}"
                        href="{{ path('app_products_show', {id: product.id}) }}">
                         <div class="image">
-                            <img src="{{ product.image }}" alt="{{ product.name }}">
+                            <img src="{{ asset(product.image) }}" alt="{{ product.name }}">
                         </div>
                         <div class="content">
                             <div class="header">{{ product.name|capitalize }}</div>
