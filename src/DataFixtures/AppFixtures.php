@@ -23,9 +23,16 @@ class AppFixtures extends Fixture
             'VEGETABLE' => [['Carottes',2.50,PricingType::KG],['Tomates',4.00,PricingType::KG],['Pommes de terre',2.00,PricingType::KG]],
             'HERB' => [['Verveine',4.00],['Camomille',4.50],['Menthe séchée',3.50]],
         ];
+        //Mêmes noms que la page producteurs (templates/producers.html.twig)
+        $names = [
+            'CHEESE' => ['Rodolphe','du smegma'], 'WINE' => ['Romain','Conti'], 'CHICKEN' => ['Kadoc',''],
+            'JUICE' => ['Steve','Jobs'], 'HONEY' => ['Maya',''], 'BREAD' => ['Laura','Felpin'],
+            'VEGETABLE' => ['Didier','Deschamps'], 'HERB' => ['Panoramix',''],
+        ];
         $products = [];
         foreach (Activity::cases() as $activity) {
-            $producer = ProducterFactory::createOne(['activity'=>$activity]);
+            [$firstName, $lastName] = $names[$activity->name];
+            $producer = ProducterFactory::createOne(['activity'=>$activity,'first_name'=>$firstName,'last_name'=>$lastName]);
             UsersFactory::createOne([
                 'email'=>$activity === Activity::CHEESE ? 'producter@example.test' : strtolower($activity->name).'@example.test',
                 'password'=>'producter123','roles'=>['ROLE_PRODUCTER'],

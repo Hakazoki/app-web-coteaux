@@ -62,7 +62,7 @@ services:
     volumes:
       - ./models:/models
     command: >
-      -m /models/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf
+      -m /models/qwen2.5-3b-instruct-q4_k_m.gguf
       --host 0.0.0.0 --port 8080 -c 4096
     ports:
       - "127.0.0.1:8080:8080"
